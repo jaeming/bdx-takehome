@@ -1,6 +1,7 @@
 import pg from "pg";
 import {
-  normalizeForStorage,
+  isPalindrome,
+  normalizePalindrome,
   type CreatePalindromeInput,
   type Palindrome,
   type PalindromeRepository,
@@ -8,6 +9,14 @@ import {
 
 const { Pool } = pg;
 const DEFAULT_PALINDROMES = ["Kayak", "Racecar"];
+const MIGRATION_LOCK_KEY = 20261212;
+
+interface Migration {
+  version: number;
+  up(client: pg.PoolClient): Promise<void>;
+}
+
+const MIGRATIONS: Migration[] = [{ version: 1, up: renormalizePalindromes }];
 
 export function createPool(connectionString = process.env.DATABASE_URL): pg.Pool {
   if (!connectionString) {
@@ -32,7 +41,73 @@ export async function initializeDatabase(pool: pg.Pool): Promise<void> {
       ALTER COLUMN id SET DEFAULT uuidv7();
   `);
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version integer PRIMARY KEY,
+      applied_at timestamptz NOT NULL DEFAULT now()
+    );
+  `);
+
+  await runMigrations(pool);
   await seedDefaultPalindromes(pool);
+}
+
+async function runMigrations(pool: pg.Pool): Promise<void> {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK_KEY]);
+
+    const applied = await client.query<{ version: number }>(
+      "SELECT version FROM schema_migrations",
+    );
+    const appliedVersions = new Set(applied.rows.map((row) => row.version));
+
+    for (const migration of MIGRATIONS) {
+      if (!appliedVersions.has(migration.version)) {
+        await migration.up(client);
+        await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [
+          migration.version,
+        ]);
+      }
+    }
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function renormalizePalindromes(client: pg.PoolClient): Promise<void> {
+  const existing = await client.query<{ id: string; word: string }>(
+    "SELECT id, word FROM palindromes ORDER BY created_at, id FOR UPDATE",
+  );
+
+  const keptIdByKey = new Map<string, string>();
+  const removedIds: string[] = [];
+
+  for (const row of existing.rows) {
+    const key = normalizePalindrome(row.word);
+    if (!isPalindrome(row.word) || keptIdByKey.has(key)) {
+      removedIds.push(row.id);
+    } else {
+      keptIdByKey.set(key, row.id);
+    }
+  }
+
+  await client.query("DELETE FROM palindromes WHERE id = ANY($1::uuid[])", [removedIds]);
+  await client.query("UPDATE palindromes SET normalized_word = id::text");
+  for (const [key, id] of keptIdByKey) {
+    await client.query("UPDATE palindromes SET normalized_word = $1 WHERE id = $2", [key, id]);
+  }
+
+  console.info(
+    `Migration 1 (palindrome normalization): re-keyed ${keptIdByKey.size} rows, removed ${removedIds.length}.`,
+  );
 }
 
 export class PostgresPalindromeRepository implements PalindromeRepository {
@@ -98,7 +173,7 @@ async function seedDefaultPalindromes(pool: pg.Pool): Promise<void> {
         VALUES ($1, $2)
         ON CONFLICT (normalized_word) DO NOTHING
       `,
-      [word, normalizeForStorage(word)],
+      [word, normalizePalindrome(word)],
     );
   }
 }

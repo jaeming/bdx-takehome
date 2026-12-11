@@ -1,0 +1,164 @@
+[
+  {
+    "input": "",
+    "normalized": "",
+    "isPalindrome": false,
+    "description": "empty"
+  },
+  {
+    "input": "   ",
+    "normalized": "",
+    "isPalindrome": false,
+    "description": "whitespace only"
+  },
+  {
+    "input": "!!!",
+    "normalized": "",
+    "isPalindrome": false,
+    "description": "punctuation only"
+  },
+  {
+    "input": "😀",
+    "normalized": "",
+    "isPalindrome": false,
+    "description": "emoji only"
+  },
+  {
+    "input": "a",
+    "normalized": "a",
+    "isPalindrome": true,
+    "description": "single letter"
+  },
+  {
+    "input": "level",
+    "normalized": "level",
+    "isPalindrome": true,
+    "description": "plain word"
+  },
+  {
+    "input": "Racecar",
+    "normalized": "racecar",
+    "isPalindrome": true,
+    "description": "mixed case"
+  },
+  {
+    "input": "Race car!",
+    "normalized": "racecar",
+    "isPalindrome": true,
+    "description": "space and punctuation"
+  },
+  {
+    "input": "A man, a plan, a canal: Panama",
+    "normalized": "amanaplanacanalpanama",
+    "isPalindrome": true,
+    "description": "classic phrase"
+  },
+  {
+    "input": "Was it a car or a cat I saw?",
+    "normalized": "wasitacaroracatisaw",
+    "isPalindrome": true,
+    "description": "question"
+  },
+  {
+    "input": "never odd or even",
+    "normalized": "neveroddoreven",
+    "isPalindrome": true,
+    "description": "spaces"
+  },
+  {
+    "input": "12321",
+    "normalized": "12321",
+    "isPalindrome": true,
+    "description": "digits"
+  },
+  {
+    "input": "1a2",
+    "normalized": "1a2",
+    "isPalindrome": false,
+    "description": "digits near miss"
+  },
+  {
+    "input": "abca",
+    "normalized": "abca",
+    "isPalindrome": false,
+    "description": "near miss"
+  },
+  {
+    "input": "hello",
+    "normalized": "hello",
+    "isPalindrome": false,
+    "description": "not a palindrome"
+  },
+  {
+    "input": "a b a",
+    "normalized": "aba",
+    "isPalindrome": true,
+    "description": "inner spaces"
+  },
+  {
+    "input": "!a!",
+    "normalized": "a",
+    "isPalindrome": true,
+    "description": "punctuation around a letter"
+  },
+  {
+    "input": "éyé",
+    "normalized": "eye",
+    "isPalindrome": true,
+    "description": "precomposed accents (NFC)"
+  },
+  {
+    "input": "éyé",
+    "normalized": "eye",
+    "isPalindrome": true,
+    "description": "decomposed accents (NFD)"
+  },
+  {
+    "input": "Dábale arroz a la zorra el abad",
+    "normalized": "dabalearrozalazorraelabad",
+    "isPalindrome": true,
+    "description": "accent-insensitive Spanish"
+  },
+  {
+    "input": "Ésope reste ici et se repose",
+    "normalized": "esoperesteicietserepose",
+    "isPalindrome": true,
+    "description": "accent-insensitive French"
+  },
+  {
+    "input": "😀a😀",
+    "normalized": "a",
+    "isPalindrome": true,
+    "description": "emoji are ignored"
+  },
+  {
+    "input": "j👍🏽j🏽👍j",
+    "normalized": "jjj",
+    "isPalindrome": true,
+    "description": "emoji with skin tones are ignored"
+  },
+  {
+    "input": "ﬁf",
+    "normalized": "fif",
+    "isPalindrome": true,
+    "description": "compatibility ligature fi"
+  },
+  {
+    "input": "Ａｂａ",
+    "normalized": "aba",
+    "isPalindrome": true,
+    "description": "full-width letters"
+  },
+  {
+    "input": "Номер ремонт",
+    "normalized": "номерремонт",
+    "isPalindrome": false,
+    "description": "Cyrillic near miss"
+  },
+  {
+    "input": "А роза упала на лапу Азора",
+    "normalized": "арозаупаланалапуазора",
+    "isPalindrome": true,
+    "description": "Cyrillic phrase"
+  }
+]

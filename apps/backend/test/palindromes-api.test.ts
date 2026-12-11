@@ -108,6 +108,42 @@ describe("POST /palindromes", () => {
   });
 });
 
+describe("POST /palindromes: normalization (README: ignore case, whitespace, and special characters)", () => {
+  it.each([
+    "Race car!",
+    "A man, a plan, a canal: Panama",
+    "Was it a car or a cat I saw?",
+    "Dábale arroz a la zorra el abad",
+  ])("accepts the palindromic phrase %j", async (word) => {
+    const response = await save({ word });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json<PublicPalindrome>().word).toBe(word);
+  });
+
+  it.each(["!!!", "?!?", "😀"])("rejects %j, which has no letters or digits", async (word) => {
+    const response = await save({ word });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Word must contain at least one letter or digit." });
+    expect(await rowCount()).toBe(0);
+  });
+
+  it.each([
+    ["a b a", "aba"],
+    ["Race car!", "racecar"],
+    ["\u00e9y\u00e9", "e\u0301ye\u0301"],
+    ["level", "Le-Vel"],
+  ])("treats %j and %j as the same palindrome", async (first, second) => {
+    expect((await save({ word: first })).statusCode).toBe(201);
+
+    const duplicate = await save({ word: second });
+
+    expect(duplicate.statusCode).toBe(409);
+    expect(await rowCount()).toBe(1);
+  });
+});
+
 describe("GET /palindromes", () => {
   it("defaults to page 1 with 10 items per page", async () => {
     const response = await list();

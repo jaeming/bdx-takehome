@@ -39,12 +39,16 @@ interface PaginationInput {
   pageSize?: unknown;
 }
 
-export function normalizeForStorage(input: string): string {
-  return input.trim().toLowerCase();
+export function normalizePalindrome(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-export function isPalindromeForApi(input: string): boolean {
-  const normalized = normalizeForStorage(input);
+export function isPalindrome(input: string): boolean {
+  const normalized = normalizePalindrome(input);
   return normalized.length > 0 && normalized === [...normalized].reverse().join("");
 }
 
@@ -60,15 +64,20 @@ export async function createPalindrome(
   input: unknown,
 ): Promise<PublicPalindrome> {
   const word = getWord(input);
+  const normalizedWord = normalizePalindrome(word);
 
-  if (!isPalindromeForApi(word)) {
+  if (normalizedWord.length === 0) {
+    throw new ApiError(400, "Word must contain at least one letter or digit.");
+  }
+
+  if (!isPalindrome(word)) {
     throw new ApiError(400, "Word must be a palindrome.");
   }
 
   try {
     const palindrome = await repository.insert({
       word: word.trim(),
-      normalizedWord: normalizeForStorage(word),
+      normalizedWord,
     });
 
     return toPublicPalindrome(palindrome);
