@@ -2,7 +2,7 @@
 
 Every defect and every piece of improvement work is filed here before any code changes. Each ticket is a folder with a parent ticket, a Dev sub-task, a QA sub-task, and an `evidence/` folder where it has captured evidence. The process that governs them is in [`.claude/skills/give-it-the-works/SKILL.md`](../.claude/skills/give-it-the-works/SKILL.md).
 
-**Statuses:** `Draft → Ratified → In Dev → In QA → Done` (plus `Blocked`). Any code change after a QA pass reopens QA.
+**Statuses:** `Draft → Ratified → In Dev → In QA → Pending review → Done` (plus `Blocked`). Blind reviews and red-team passes run once per milestone over the cumulative diff, so a ticket that has passed QA waits in `Pending review` until its milestone review is adjudicated. Any code change after a QA pass reopens QA.
 
 ## How these were found
 
@@ -14,7 +14,7 @@ Foundation work goes first, so every bug fix lands with lint, an isolated test d
 
 | # | ID | Title | Type | Severity | Status | Dev | QA |
 |---|----|-------|------|----------|--------|-----|----|
-| 1 | [TASK-001](TASK-001-local-dev-clean-checkout/ticket.md) | Local dev runs reliably from a clean checkout | Task | High | Ratified | [Dev](TASK-001-local-dev-clean-checkout/dev.md) | [QA](TASK-001-local-dev-clean-checkout/qa.md) |
+| 1 | [TASK-001](TASK-001-local-dev-clean-checkout/ticket.md) | Local dev runs reliably from a clean checkout | Task | High | Pending review | [Dev](TASK-001-local-dev-clean-checkout/dev.md) | [QA](TASK-001-local-dev-clean-checkout/qa.md) |
 | 2 | [TASK-002](TASK-002-patch-vulnerable-dependencies/ticket.md) | Patch 13 known-vulnerable dependencies | Task | High | Ratified | [Dev](TASK-002-patch-vulnerable-dependencies/dev.md) | [QA](TASK-002-patch-vulnerable-dependencies/qa.md) |
 | 3 | [TASK-003](TASK-003-lint-format-comment-ban/ticket.md) | Lint, format, and enforce the comment ban mechanically | Task | Medium | Ratified | [Dev](TASK-003-lint-format-comment-ban/dev.md) | [QA](TASK-003-lint-format-comment-ban/qa.md) |
 | 4 | [TASK-004](TASK-004-test-database-integration-tests/ticket.md) | Isolated test database and API integration tests against real Postgres | Task | High | Ratified | [Dev](TASK-004-test-database-integration-tests/dev.md) | [QA](TASK-004-test-database-integration-tests/qa.md) |

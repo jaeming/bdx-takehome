@@ -4,47 +4,41 @@
 |-------|-------|
 | Parent | [TASK-001](ticket.md) |
 | Depends on | [TASK-001-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
+| Status | Pass |
+| Verified at SHA | `4b5a1c5` |
 
 ## Stack under test
 
-Fresh clone into a temporary directory, Postgres volume removed, ports 3000, 3001, 55432 free.
+`git clone` of `4b5a1c5` into a scratch directory, under its own Compose project (so a brand-new, empty Postgres volume), with one untracked override renaming the container to avoid colliding with the paused dev container. Toolchain: Node 22.24.0, npm 11.21.3 (nvm). Dev stack paused; its data verified intact afterwards (18 rows).
 
 ## Script
 
 | Step | AC | Action | Expected |
 |------|----|--------|----------|
 | 1 | AC3 | Read README prerequisites; compare to `.nvmrc` and `engines` | Versions agree and are stated |
-| 2 | AC2 | `npm run db:up`, then immediately `docker inspect -f '{{.State.Health.Status}}' palindrome-postgres` | `healthy` |
-| 3 | AC1 | `npm run db:up && npm run dev` on a fresh volume, no delay | `/health` → 200; no crash in logs |
-| 4 | AC4 | chrome-devtools: load `http://localhost:3000`, list console messages and network requests | 0 console errors, no 404 |
-| 5 | AC1 | Follow README "Getting started" verbatim in the fresh clone | Every step works as written |
+| 2 | AC3 | `npm install` in the fresh clone | succeeds; `package-lock.json` unchanged |
+| 3 | AC2 | `npm run db:up` on a fresh volume, then `docker inspect` | `healthy` on return |
+| 4 | AC1 | `npm run dev` immediately, poll `/health` | 200 within 30 s; no crash in logs |
+| 5 | AC4 | chrome-devtools: load `http://localhost:3000`, list console errors and warnings | 0 errors, no 404 |
+| 6 | AC3 | Wrong npm (10.9.8): `npm install` | refused with `EBADENGINE` |
 
 ## Results
 
-### Browser E2E (chrome-devtools MCP)
-
 | Step | Observed | Evidence |
 |------|----------|----------|
-
-**Console:**
-
-### API
-
-```
-```
-
-### DB state
-
-```
-```
+| 1 | README states Node ≥ 22.12 and npm 11.21.3; `.nvmrc` 22.24.0; `engines` and `packageManager` agree | `README.md` Prerequisites |
+| 2 | install succeeded; `git status` showed only the QA override file | lockfile untouched |
+| 3 | `Container palindrome-postgres-qa Healthy`, 5.8 s, on a volume that did not exist before | shell log |
+| 4 | `/health` 200 after 3 s; `GET /palindromes` returned seeds `Racecar`, `Kayak`; `dev.log` had no errors | shell log |
+| 5 | console: one warning, Lit dev mode (expected in dev); no errors; no favicon request | [`evidence/fresh-clone-clean-load.png`](evidence/fresh-clone-clean-load.png) |
+| 6 | `npm error code EBADENGINE … Required: {"node":">=22.12.0","npm":">=11.21.3 <12"}` | dev.md ladder |
 
 ## Verdict
 
-Pending.
+**Pass** at `4b5a1c5`. All four acceptance criteria hold on a clean checkout.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `4b5a1c5` | Initial | Pass |

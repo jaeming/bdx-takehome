@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | In QA |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [TASK-001-DEV](dev.md) · [TASK-001-QA](qa.md) |
 | Related | Blocks every other ticket. Audit findings #13, #22. |
@@ -41,11 +41,11 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] Verification ladder green; comment audit clean
+- [ ] Blind reviews and red team adjudicated (foundation milestone review)
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
