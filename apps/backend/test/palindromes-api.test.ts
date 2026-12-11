@@ -468,3 +468,20 @@ describe("API boundary: errors raised before a request is parsed", () => {
     expect(JSON.parse(response.body)).toEqual({ error: "Bad request." });
   });
 });
+
+describe("GET /palindromes: created_at decides the order", () => {
+  it("lists by created_at even when ids sort the other way (overlapping transactions)", async () => {
+    await pool.query(
+      `INSERT INTO palindromes (word, normalized_word, created_at)
+       VALUES ('first', 'first', '2026-01-02T00:00:00Z')`,
+    );
+    await pool.query(
+      `INSERT INTO palindromes (word, normalized_word, created_at)
+       VALUES ('second', 'second', '2026-01-01T00:00:00Z')`,
+    );
+
+    const body = (await list()).json<PalindromePage>();
+
+    expect(body.items.map((item) => item.word)).toEqual(["first", "second"]);
+  });
+});
