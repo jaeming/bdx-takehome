@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Critical |
 | Sub-tasks | [BUG-001-DEV](dev.md) · [BUG-001-QA](qa.md) |
 | Related | Audit finding #1, #6 (frontend half). Unmasks BUG-004. |
@@ -41,12 +41,12 @@ POST /palindromes {"word":"level"}   →  201 {"id":"01a266b1-dca3-7ac1-…","wo
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] E2E spec covers save end to end
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] E2E spec covers save end to end
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

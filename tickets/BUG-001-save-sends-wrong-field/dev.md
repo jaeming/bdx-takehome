@@ -3,44 +3,52 @@
 | Field | Value |
 |-------|-------|
 | Parent | [BUG-001](ticket.md) |
-| Status | Not started |
-| Base commit | — |
-| Fix commit(s) | — |
+| Status | Done |
+| Base commit | `9ffff5e` |
+| Fix commit(s) | `3b6e5e5` |
 
 ## Plan
 
-1. Write `apps/frontend/src/api.test.ts` (T1, T2) with `fetch` stubbed via `vi.stubGlobal`; run, confirm T1 fails on the body.
-2. Write `e2e/save.spec.ts` (T3); run, confirm it fails on the 400.
+1. `apps/frontend/src/api.test.ts` (T1, T2) with only `fetch` stubbed, so the real request construction runs.
+2. `e2e/save.spec.ts` (T3, T4): type, save, assert the request body, the 201, the message, and the database row.
 3. Change `{ wrong: word }` to `{ word }`.
-4. Green, ladder, comment audit, commit `fix(frontend): send word field when saving (BUG-001)`.
 
 ## Red run (tests before fix)
 
 ```
+FAIL src/api.test.ts > createPalindrome > POSTs the word as {"word": …} JSON, as the API contract requires
+  AssertionError: expected { wrong: 'level' } to deeply equal { word: 'level' }
+FAIL src/api.test.ts > createPalindrome > escapes quotes and backslashes in the word
+
+✘ e2e/save.spec.ts › saves a typed palindrome through the real API
+  expect(request.postDataJSON()).toEqual({ word: "civic" })   - Expected  + Received
 ```
 
 ## Changes
 
 | File | Change |
 |------|--------|
+| `apps/frontend/src/api.ts` | `JSON.stringify({ word })` |
+| `apps/frontend/src/api.test.ts` | new: request method, URL, content type, exact JSON body, escaping, 201 result, 409 message, list query string |
+| `e2e/save.spec.ts` | new: real-browser save, request body, 201, message, database row |
+
+Type-aware lint rejected the first draft of the test helpers (`String()` on `RequestInfo`/`BodyInit` can yield `[object Object]`); they narrow the types instead.
 
 ## Verification ladder
 
 | Rung | Command | Result |
 |------|---------|--------|
-| Typecheck / build | `npm run build` | |
-| Lint | `npm run lint` | |
-| Unit + integration | `npm run test` | |
-| E2E | `npm run test:e2e` | |
-| API | `curl` POST with the UI's body | |
-| DB state | | |
-| Comment audit | | |
+| Verify | `npm run verify` | green: 32 rule, 51 backend, 10 frontend tests |
+| E2E | `npm run test:e2e` | 8/8 |
+| Browser | chrome-devtools on the dev stack | see QA |
 
 ## Review adjudication
+
+Deferred to the bug-fix milestone review.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|
 
 ## Log
 
-- 2026-12-11 — Drafted.
+- 2026-12-11 — Implemented.
