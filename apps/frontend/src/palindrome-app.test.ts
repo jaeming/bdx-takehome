@@ -62,6 +62,55 @@ describe("palindrome-app", () => {
     expect(getSaveButton(element).disabled).toBe(false);
   });
 
+  it("says a non-palindrome is not one and keeps Save disabled", async () => {
+    const element = await renderApp();
+
+    await typeText(element, "hello");
+
+    expect(getFeedback(element).textContent?.trim()).toBe("Not a palindrome yet.");
+    expect(getFeedback(element).classList.contains("valid")).toBe(false);
+    expect(getSaveButton(element).disabled).toBe(true);
+  });
+
+  it("marks a palindromic phrase as valid and enables Save", async () => {
+    const element = await renderApp();
+
+    await typeText(element, "A man, a plan, a canal: Panama");
+
+    expect(getFeedback(element).classList.contains("valid")).toBe(true);
+    expect(getSaveButton(element).disabled).toBe(false);
+  });
+
+  it("keeps Save disabled before anything is typed", async () => {
+    const element = await renderApp();
+
+    expect(getSaveButton(element).disabled).toBe(true);
+    expect(getFeedback(element).classList.contains("valid")).toBe(false);
+  });
+
+  it.each(["!!!", "   "])(
+    "asks for a letter or digit when the input %j has none, and keeps Save disabled",
+    async (text) => {
+      const element = await renderApp();
+
+      await typeText(element, text);
+
+      expect(getFeedback(element).textContent?.trim()).toBe("Add at least one letter or digit.");
+      expect(getFeedback(element).classList.contains("valid")).toBe(false);
+      expect(getSaveButton(element).disabled).toBe(true);
+    },
+  );
+
+  it("does not call the API when Save is clicked for a non-palindrome", async () => {
+    const element = await renderApp();
+
+    await typeText(element, "hello");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(apiMocks.createPalindrome).not.toHaveBeenCalled();
+  });
+
   it("removes a character when Backspace is pressed", async () => {
     const element = await renderApp();
 
@@ -145,6 +194,11 @@ function getCharacterInput(element: PalindromeApp): HTMLElement {
 
 function getCharacterBoxes(element: PalindromeApp): HTMLElement[] {
   return Array.from(getShadowRoot(element).querySelectorAll<HTMLElement>(".character-box"));
+}
+
+function getFeedback(element: PalindromeApp): HTMLElement {
+  const feedback = getShadowRoot(element).querySelector<HTMLElement>(".feedback");
+  return requireElement(feedback, "Expected palindrome feedback to render.");
 }
 
 function getSaveButton(element: PalindromeApp): HTMLButtonElement {

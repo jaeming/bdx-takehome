@@ -130,7 +130,7 @@ See `openapi.yaml` for the full contract.
 1. Run the app locally.
 2. Exercise the palindrome checker, save action, duplicate handling, and pagination.
 3. Find and fix the issue or issues that prevent the app from matching the expected behavior.
-4. Implement the palindrome validation function in `apps/frontend/src/palindrome-app.ts`. It currently returns `true` for every input.
+4. Implement the palindrome validation function in `apps/frontend/src/palindrome-app.ts`. It currently returns `true` for every input. **Done:** implemented in [`apps/frontend/src/palindrome.ts`](apps/frontend/src/palindrome.ts) using [the palindrome rule](#the-palindrome-rule) shared with the backend ([BUG-002](tickets/BUG-002-frontend-check-always-true/ticket.md)).
 5. The function must return `true` when the submitted string is a palindrome and `false` otherwise, ignoring whitespace and special characters.
 6. Add or update tests where useful.
 7. Be ready to describe the bug, the fix, and any tradeoffs you considered.

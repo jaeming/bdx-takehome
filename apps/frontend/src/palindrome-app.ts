@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import type { Palindrome } from "./api.js";
 import { createPalindrome, listPalindromes } from "./api.js";
+import { isPalindrome, normalizePalindrome } from "./palindrome.js";
 
 const PAGE_SIZE = 5;
 
@@ -37,7 +38,19 @@ export class PalindromeApp extends LitElement {
   }
 
   private get isPalindrome(): boolean {
-    return true;
+    return isPalindrome(this.word);
+  }
+
+  private get hasLettersOrDigits(): boolean {
+    return normalizePalindrome(this.word).length > 0;
+  }
+
+  private get feedbackClass(): string {
+    if (this.word.length === 0) {
+      return "feedback";
+    }
+
+    return this.isPalindrome ? "feedback valid" : "feedback invalid";
   }
 
   private get totalPages(): number {
@@ -47,6 +60,10 @@ export class PalindromeApp extends LitElement {
   private get feedbackText(): string {
     if (this.word.length === 0) {
       return "Enter a word or phrase to begin.";
+    }
+
+    if (!this.hasLettersOrDigits) {
+      return "Add at least one letter or digit.";
     }
 
     if (this.isPalindrome) {
@@ -152,9 +169,7 @@ export class PalindromeApp extends LitElement {
 
           ${this.renderCharacterInput()}
 
-          <div class=${this.isPalindrome ? "feedback valid" : "feedback invalid"}>
-            ${this.feedbackText}
-          </div>
+          <div class=${this.feedbackClass}>${this.feedbackText}</div>
 
           <button
             class="primary"
