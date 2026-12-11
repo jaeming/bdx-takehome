@@ -23,7 +23,11 @@ export function createPool(connectionString = process.env.DATABASE_URL): pg.Pool
     throw new Error("DATABASE_URL is required.");
   }
 
-  return new Pool({ connectionString });
+  const pool = new Pool({ connectionString, connectionTimeoutMillis: 2_000 });
+  pool.on("error", (error) => {
+    console.error("Postgres connection error (the pool will reconnect):", error);
+  });
+  return pool;
 }
 
 export async function initializeDatabase(pool: pg.Pool): Promise<void> {
@@ -124,6 +128,10 @@ export class PostgresPalindromeRepository implements PalindromeRepository {
     );
 
     return mapRow(result.rows[0]);
+  }
+
+  async ping(): Promise<void> {
+    await this.pool.query("SELECT 1");
   }
 
   async list(limit: number, offset: number): Promise<{ items: Palindrome[]; total: number }> {

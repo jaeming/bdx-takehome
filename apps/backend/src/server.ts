@@ -48,8 +48,13 @@ export function createApp(repository: PalindromeRepository, options: AppOptions)
     };
   });
 
-  app.get("/health", () => {
-    return { ok: true };
+  app.get("/health", async (_request, reply) => {
+    try {
+      await repository.ping();
+      return { ok: true };
+    } catch (error) {
+      return sendError(reply, error);
+    }
   });
 
   app.get("/palindromes", async (request, reply) => {

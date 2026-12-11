@@ -126,6 +126,8 @@ Responses:
 
 `GET /palindromes` answers `400` when `page` (1–1,000,000) or `pageSize` (1–50) is not written as an integer in range; values are never silently clamped. Every error response, including unknown routes (`404`), is `{ "error": "<message>" }`.
 
+If the database is unreachable, both endpoints answer `503` `{ "error": "Database unavailable." }` within about two seconds, and the API recovers by itself when the database returns. `GET /health` checks the database too: `200 {"ok":true}` only when it answers, `503` otherwise.
+
 See `openapi.yaml` for the full contract.
 
 ## Candidate task

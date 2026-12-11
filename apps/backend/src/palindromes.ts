@@ -36,6 +36,7 @@ export interface CreatePalindromeInput {
 export interface PalindromeRepository {
   insert(input: CreatePalindromeInput): Promise<Palindrome>;
   list(limit: number, offset: number): Promise<{ items: Palindrome[]; total: number }>;
+  ping(): Promise<void>;
 }
 
 interface PaginationInput {

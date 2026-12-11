@@ -6,6 +6,7 @@ import { createApp } from "../src/server.js";
 const unusedRepository: PalindromeRepository = {
   insert: () => Promise.reject(new Error("not used by these tests")),
   list: () => Promise.reject(new Error("not used by these tests")),
+  ping: () => Promise.resolve(),
 };
 
 let app: FastifyInstance;

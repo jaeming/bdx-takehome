@@ -23,9 +23,43 @@ export function fromFrameworkError(error: unknown): unknown {
   return known ? new ApiError(known.status, known.error) : error;
 }
 
+const DATABASE_UNAVAILABLE_CODES = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "57P01",
+  "57P02",
+  "57P03",
+]);
+
+const DATABASE_UNAVAILABLE_MESSAGES = [
+  /^Connection terminated/,
+  /timeout exceeded when trying to connect/,
+];
+
+export function isDatabaseUnavailable(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+  const code = "code" in error && typeof error.code === "string" ? error.code : "";
+  const message = error instanceof Error ? error.message : "";
+  return (
+    DATABASE_UNAVAILABLE_CODES.has(code) ||
+    code.startsWith("08") ||
+    DATABASE_UNAVAILABLE_MESSAGES.some((pattern) => pattern.test(message))
+  );
+}
+
 export function getErrorResponse(error: unknown): { status: number; error: string } {
   if (error instanceof ApiError) {
     return { status: error.status, error: error.message };
+  }
+
+  if (isDatabaseUnavailable(error)) {
+    console.error("Database unavailable:", error);
+    return { status: 503, error: "Database unavailable." };
   }
 
   console.error(error);

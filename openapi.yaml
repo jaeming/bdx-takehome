@@ -6,6 +6,29 @@ info:
 servers:
   - url: http://localhost:3001
 paths:
+  /health:
+    get:
+      summary: Report whether the API can reach its database
+      operationId: health
+      responses:
+        "200":
+          description: The API is up and the database answered.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+        "503":
+          description: The API is up but the database did not answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /palindromes:
     get:
       summary: List saved palindromes
