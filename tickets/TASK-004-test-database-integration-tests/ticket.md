@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test honesty / DevEx) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [TASK-004-DEV](dev.md) · [TASK-004-QA](qa.md) |
 | Related | Audit finding #6 (backend half). Test DB design ratified 2026-12-11: second database `palindrome_test` in the same container. |
@@ -43,12 +43,12 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified at a recorded SHA
-- [ ] Guard proven: pointing tests at `palindrome` aborts
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified at a recorded SHA
+- [x] Guard proven: pointing tests at `palindrome` aborts
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
