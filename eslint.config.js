@@ -8,7 +8,7 @@ import noComments from "./eslint-rules/no-comments.js";
 
 export default defineConfig(
   {
-    ignores: ["**/dist/", "**/node_modules/", "test-results/", "playwright-report/"],
+    ignores: ["**/dist/", "**/node_modules/", "test-results/", "playwright-report/", ".claude/"],
   },
   {
     linterOptions: {
@@ -52,7 +52,11 @@ export default defineConfig(
     },
   },
   {
-    files: ["**/*.js"],
+    files: ["**/*.jsx"],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+  },
+  {
+    files: ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },

@@ -13,9 +13,10 @@
   ],
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,magenta \"npm run dev -w @palindrome/backend\" \"npm run dev -w @palindrome/frontend\"",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run test",
     "build": "npm run build --workspaces",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces",
-    "lint": "eslint .",
+    "lint": "eslint --config eslint.config.js --max-warnings 0 . && node eslint-rules/check-html-comments.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test \"eslint-rules/*.test.js\" && npm run test --workspaces --if-present",

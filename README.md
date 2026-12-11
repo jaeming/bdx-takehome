@@ -164,7 +164,12 @@ Backend tests are integration tests: they drive the real Fastify app with `injec
 
 ## Conventions
 
-- **No code comments.** Intent, trade-offs, and decisions live in this README and in [`tickets/`](tickets/README.md), where they are reviewed. The local ESLint rule `local/no-comments` ([`eslint-rules/no-comments.js`](eslint-rules/no-comments.js)) reports every comment except `/// <reference …>` directives, and `noInlineConfig` makes ESLint ignore `eslint-disable` directives, so the rule cannot be switched off from inside a file. `@ts-ignore` and `@ts-expect-error` are comments too, so they are rejected the same way.
+- **No code comments.** Intent, trade-offs, and decisions live in this README and in [`tickets/`](tickets/README.md), where they are reviewed. Enforcement is mechanical:
+  - The local ESLint rule `local/no-comments` ([`eslint-rules/no-comments.js`](eslint-rules/no-comments.js)) reports every JavaScript/TypeScript comment, including `@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`, and HTML or CSS comments inside Lit `html`, `svg`, and `css` templates (those ship to the browser and can carry tool directives such as `prettier-ignore`). The only exception is a well-formed `/// <reference … />` directive at the top of a file.
+  - `noInlineConfig` makes ESLint ignore `eslint-disable` directives, and `npm run lint` passes `--config eslint.config.js`, so neither an inline directive nor a nested `eslint.config.js` can switch rules off.
+  - `--max-warnings 0` fails the run on any warning; `.js`, `.jsx`, `.mjs`, `.cjs`, and TypeScript files are all linted.
+  - [`eslint-rules/check-html-comments.js`](eslint-rules/check-html-comments.js) rejects comments in `.html` files, which ESLint does not read.
+  - [`eslint-rules/config.test.js`](eslint-rules/config.test.js) pins all of the above, so weakening the config fails the tests.
 - **Formatting is Prettier's** (`printWidth` 100); there is nothing to discuss in review.
 - **Lint is type-aware** (`typescript-eslint` `recommendedTypeChecked`), with `eslint-plugin-lit` for the frontend. One rule is off for frontend source: `@typescript-eslint/unbound-method`, because Lit calls template event listeners such as `@click=${this.savePalindrome}` with `this` bound to the host element, which the rule cannot see.
 - **E2E fixtures may take an empty `{}` first parameter.** Playwright reads a fixture's destructured first parameter to find its dependencies, so `no-empty-pattern` allows object patterns as parameters in `e2e/` only.

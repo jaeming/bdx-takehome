@@ -14,6 +14,7 @@ const ruleTester = new RuleTester({
 });
 
 const error = { messageId: "noComment" };
+const templateError = { messageId: "noTemplateComment" };
 const ignoredDirective = { message: /has no effect because you have 'noInlineConfig'/ };
 
 ruleTester.run("no-comments", noComments, {
@@ -23,7 +24,6 @@ ruleTester.run("no-comments", noComments, {
     'const url = "http://localhost:3001/palindromes";',
     "const pattern = /\\/\\/ not a comment/;",
     "const template = `// inside a template literal /* also not */`;",
-    "const markup = html`<!-- html comment inside a template -->`;",
   ],
   invalid: [
     { code: "const a = 1; // note", errors: [error] },
@@ -37,5 +37,15 @@ ruleTester.run("no-comments", noComments, {
     { code: "/// <amd-module />\nconst a = 1;", errors: [error] },
     { code: "// const disabled = true;\nconst a = 1;", errors: [error] },
     { code: "const a = 1; // one\nconst b = 2; // two", errors: [error, error] },
+    { code: "/// <reference anything goes: TODO hack\nconst a = 1;", errors: [error] },
+    { code: 'const a = 1; /// <reference types="vite/client" />', errors: [error] },
+    { code: "const view = html`<p>hi</p><!-- hidden note -->`;", errors: [templateError] },
+    { code: "const view = html`<!-- prettier-ignore --><p   >x</p>`;", errors: [templateError] },
+    { code: "const styles = css`:host { color: red; /* hack */ }`;", errors: [templateError] },
+    { code: 'const icon = svg`<!-- note --><circle r="1" />`;', errors: [templateError] },
+    {
+      code: "const view = html`<p>${name}</p><!-- after an expression -->`;",
+      errors: [templateError],
+    },
   ],
 });
