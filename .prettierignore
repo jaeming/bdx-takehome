@@ -1,0 +1,6 @@
+package-lock.json
+tickets/
+**/dist/
+test-results/
+playwright-report/
+.claude/

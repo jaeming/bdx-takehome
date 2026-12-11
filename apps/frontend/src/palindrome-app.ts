@@ -37,8 +37,6 @@ export class PalindromeApp extends LitElement {
   }
 
   private get isPalindrome(): boolean {
-    // Candidate task: implement palindrome validation. Return true when the string
-    // is a palindrome and false otherwise, ignoring whitespace and special characters.
     return true;
   }
 
@@ -118,7 +116,6 @@ export class PalindromeApp extends LitElement {
       const created = await createPalindrome(this.word);
       this.message = `Saved "${created.word}".`;
       this.word = "";
-      // Intentional take-home bug: the saved list is not refreshed or reset here.
     } catch (error) {
       this.error = getErrorMessage(error);
     } finally {

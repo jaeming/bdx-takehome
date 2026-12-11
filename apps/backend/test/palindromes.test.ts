@@ -38,9 +38,9 @@ describe("palindromes service", () => {
 class MemoryPalindromeRepository implements PalindromeRepository {
   private palindromes: Palindrome[] = [];
 
-  async insert(input: CreatePalindromeInput): Promise<Palindrome> {
+  insert(input: CreatePalindromeInput): Promise<Palindrome> {
     if (this.palindromes.some((item) => item.normalizedWord === input.normalizedWord)) {
-      throw Object.assign(new Error("duplicate"), { code: "23505" });
+      return Promise.reject(Object.assign(new Error("duplicate"), { code: "23505" }));
     }
 
     const palindrome: Palindrome = {
@@ -51,13 +51,13 @@ class MemoryPalindromeRepository implements PalindromeRepository {
     };
 
     this.palindromes.unshift(palindrome);
-    return palindrome;
+    return Promise.resolve(palindrome);
   }
 
-  async list(limit: number, offset: number): Promise<{ items: Palindrome[]; total: number }> {
-    return {
+  list(limit: number, offset: number): Promise<{ items: Palindrome[]; total: number }> {
+    return Promise.resolve({
       items: this.palindromes.slice(offset, offset + limit),
       total: this.palindromes.length,
-    };
+    });
   }
 }

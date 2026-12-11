@@ -102,7 +102,7 @@ function getWord(input: unknown): string {
     throw new ApiError(400, "Request body must include a word.");
   }
 
-  const word = (input as { word: unknown }).word;
+  const word = input.word;
   if (typeof word !== "string" || word.trim().length === 0) {
     throw new ApiError(400, "Word must not be empty.");
   }
@@ -128,6 +128,6 @@ function isUniqueViolation(error: unknown): boolean {
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    (error as { code: unknown }).code === "23505"
+    error.code === "23505"
   );
 }

@@ -18,7 +18,7 @@ export function createApp(repository: PalindromeRepository): FastifyInstance {
     origin: true,
   });
 
-  app.get("/", async () => {
+  app.get("/", () => {
     return {
       name: "Palindrome API",
       frontend: "http://localhost:3000",
@@ -29,7 +29,7 @@ export function createApp(repository: PalindromeRepository): FastifyInstance {
     };
   });
 
-  app.get("/health", async () => {
+  app.get("/health", () => {
     return { ok: true };
   });
 

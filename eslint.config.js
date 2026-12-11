@@ -1,0 +1,53 @@
+import js from "@eslint/js";
+import prettier from "eslint-config-prettier";
+import { defineConfig } from "eslint/config";
+import lit from "eslint-plugin-lit";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+import noComments from "./eslint-rules/no-comments.js";
+
+export default defineConfig(
+  {
+    ignores: ["**/dist/", "**/node_modules/", "test-results/", "playwright-report/"],
+  },
+  {
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedInlineConfigs: "error",
+    },
+    plugins: {
+      local: { rules: { "no-comments": noComments } },
+    },
+    rules: {
+      "local/no-comments": "error",
+    },
+  },
+  js.configs.recommended,
+  tseslint.configs.recommendedTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
+    files: ["apps/frontend/src/**/*.ts"],
+    extends: [lit.configs["flat/recommended"]],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      "@typescript-eslint/unbound-method": "off",
+    },
+  },
+  {
+    files: ["apps/backend/**/*.ts"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["**/*.js"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: globals.node },
+  },
+  prettier,
+);
