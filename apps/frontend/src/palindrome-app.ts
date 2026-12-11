@@ -139,8 +139,8 @@ export class PalindromeApp extends LitElement {
           <p class="eyebrow">Interview Take-Home</p>
           <h1>Palindrome Checker</h1>
           <p class="intro">
-            Type a word or phrase to see whether it reads the same backward and forward.
-            Each character appears in its own box as you type.
+            Type a word or phrase to see whether it reads the same backward and forward. Each
+            character appears in its own box as you type.
           </p>
         </section>
 
@@ -180,7 +180,10 @@ export class PalindromeApp extends LitElement {
           ${this.renderList()}
 
           <div class="pagination">
-            <button ?disabled=${this.page <= 1 || this.loading} @click=${() => this.goToPage(this.page - 1)}>
+            <button
+              ?disabled=${this.page <= 1 || this.loading}
+              @click=${() => this.goToPage(this.page - 1)}
+            >
               Previous
             </button>
             <button
@@ -234,7 +237,9 @@ export class PalindromeApp extends LitElement {
     return html`
       <div class="message error" role="alert">
         <span>${this.error}</span>
-        <button class="dismiss-error" aria-label="Dismiss error" @click=${this.clearError}>×</button>
+        <button class="dismiss-error" aria-label="Dismiss error" @click=${this.clearError}>
+          ×
+        </button>
       </div>
     `;
   }
@@ -271,7 +276,13 @@ export class PalindromeApp extends LitElement {
         radial-gradient(circle at top left, rgba(111, 90, 255, 0.22), transparent 32rem),
         linear-gradient(135deg, #f8fbff 0%, #eef2ff 100%);
       font-family:
-        Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
     }
 
     main {

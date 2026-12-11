@@ -1,6 +1,10 @@
 import { v7 as uuidv7 } from "uuid";
 import { describe, expect, it } from "vitest";
-import type { CreatePalindromeInput, Palindrome, PalindromeRepository } from "../src/palindromes.js";
+import type {
+  CreatePalindromeInput,
+  Palindrome,
+  PalindromeRepository,
+} from "../src/palindromes.js";
 import { createPalindrome, listPalindromes } from "../src/palindromes.js";
 
 describe("palindromes service", () => {
@@ -9,7 +13,9 @@ describe("palindromes service", () => {
 
     const palindrome = await createPalindrome(repository, { word: "level" });
 
-    expect(palindrome.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(palindrome.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
 
     await expect(createPalindrome(repository, { word: "level" })).rejects.toMatchObject({
       status: 409,

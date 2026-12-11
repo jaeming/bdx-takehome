@@ -18,12 +18,12 @@ const ignoredDirective = { message: /has no effect because you have 'noInlineCon
 
 ruleTester.run("no-comments", noComments, {
   valid: [
-    'const answer = 42;',
+    "const answer = 42;",
     '/// <reference types="vite/client" />',
     'const url = "http://localhost:3001/palindromes";',
-    'const pattern = /\\/\\/ not a comment/;',
-    'const template = `// inside a template literal /* also not */`;',
-    'const markup = html`<!-- html comment inside a template -->`;',
+    "const pattern = /\\/\\/ not a comment/;",
+    "const template = `// inside a template literal /* also not */`;",
+    "const markup = html`<!-- html comment inside a template -->`;",
   ],
   invalid: [
     { code: "const a = 1; // note", errors: [error] },

@@ -62,10 +62,10 @@ npm run dev
 
 ### Database commands
 
-| Command | Effect |
-|---------|--------|
-| `npm run db:up` | Start Postgres and wait until it is healthy |
-| `npm run db:down` | Stop Postgres; data is kept |
+| Command            | Effect                                                         |
+| ------------------ | -------------------------------------------------------------- |
+| `npm run db:up`    | Start Postgres and wait until it is healthy                    |
+| `npm run db:down`  | Stop Postgres; data is kept                                    |
 | `npm run db:reset` | Delete all data and start fresh with only the seed palindromes |
 
 ## API
