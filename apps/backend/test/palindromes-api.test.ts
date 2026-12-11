@@ -1,0 +1,154 @@
+import type { FastifyInstance } from "fastify";
+import type pg from "pg";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createPool, initializeDatabase, PostgresPalindromeRepository } from "../src/db.js";
+import type { PalindromePage, PublicPalindrome } from "../src/palindromes.js";
+import { createApp } from "../src/server.js";
+import { resetDatabase, testDatabaseUrl } from "./support/test-database.js";
+
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+let pool: pg.Pool;
+let app: FastifyInstance;
+
+beforeAll(async () => {
+  pool = createPool(testDatabaseUrl());
+  app = createApp(new PostgresPalindromeRepository(pool));
+  await app.ready();
+});
+
+afterAll(async () => {
+  await app.close();
+  await pool.end();
+});
+
+beforeEach(async () => {
+  await resetDatabase(pool);
+});
+
+function save(body: unknown) {
+  return app.inject({ method: "POST", url: "/palindromes", payload: body as object });
+}
+
+function list(query = "") {
+  return app.inject({ method: "GET", url: `/palindromes${query}` });
+}
+
+async function rowCount(): Promise<number> {
+  const result = await pool.query<{ count: string }>("SELECT count(*) FROM palindromes");
+  return Number(result.rows[0].count);
+}
+
+describe("POST /palindromes", () => {
+  it("saves a palindrome and returns only the public fields", async () => {
+    const response = await save({ word: "level" });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<PublicPalindrome>();
+    expect(Object.keys(body).sort()).toEqual(["createdAt", "id", "word"]);
+    expect(body.word).toBe("level");
+    expect(new Date(body.createdAt).toISOString()).toBe(body.createdAt);
+  });
+
+  it("returns an id that Postgres generated as a UUIDv7", async () => {
+    const body = (await save({ word: "level" })).json<PublicPalindrome>();
+
+    expect(body.id).toMatch(UUID_V7);
+    const stored = await pool.query<{ version: number; word: string }>(
+      "SELECT uuid_extract_version(id) AS version, word FROM palindromes WHERE id = $1",
+      [body.id],
+    );
+    expect(stored.rows).toEqual([{ version: 7, word: "level" }]);
+  });
+
+  it("rejects an exact duplicate with 409", async () => {
+    await save({ word: "level" });
+
+    const response = await save({ word: "level" });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "Palindrome has already been saved." });
+    expect(await rowCount()).toBe(1);
+  });
+
+  it("rejects a duplicate that differs only in case with 409", async () => {
+    await save({ word: "level" });
+
+    const response = await save({ word: "LEVEL" });
+
+    expect(response.statusCode).toBe(409);
+    expect(await rowCount()).toBe(1);
+  });
+
+  it.each([
+    { name: "missing word", body: {}, error: "Request body must include a word." },
+    { name: "empty word", body: { word: "" }, error: "Word must not be empty." },
+    { name: "whitespace-only word", body: { word: "   " }, error: "Word must not be empty." },
+    { name: "non-palindrome", body: { word: "hello" }, error: "Word must be a palindrome." },
+  ])("rejects a $name with 400 and saves nothing", async ({ body, error }) => {
+    const response = await save(body);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error });
+    expect(await rowCount()).toBe(0);
+  });
+});
+
+describe("GET /palindromes", () => {
+  it("defaults to page 1 with 10 items per page", async () => {
+    const response = await list();
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ items: [], page: 1, pageSize: 10, total: 0 });
+  });
+
+  it("returns newest first, paginated, with the total across pages", async () => {
+    for (const word of ["level", "radar", "civic"]) {
+      await save({ word });
+    }
+
+    const first = (await list("?page=1&pageSize=2")).json<PalindromePage>();
+    const second = (await list("?page=2&pageSize=2")).json<PalindromePage>();
+
+    expect(first.items.map((item) => item.word)).toEqual(["civic", "radar"]);
+    expect(second.items.map((item) => item.word)).toEqual(["level"]);
+    expect([first.total, second.total]).toEqual([3, 3]);
+    expect([second.page, second.pageSize]).toEqual([2, 2]);
+  });
+
+  it("returns an empty page with the real total past the last page", async () => {
+    await save({ word: "level" });
+
+    const page = (await list("?page=5&pageSize=2")).json<PalindromePage>();
+
+    expect(page).toEqual({ items: [], page: 5, pageSize: 2, total: 1 });
+  });
+});
+
+describe("initializeDatabase", () => {
+  it("seeds the default palindromes exactly once, however often it runs", async () => {
+    await initializeDatabase(pool);
+    await initializeDatabase(pool);
+
+    const rows = await pool.query<{ word: string }>("SELECT word FROM palindromes ORDER BY word");
+    expect(rows.rows.map((row) => row.word)).toEqual(["Kayak", "Racecar"]);
+  });
+});
+
+describe("testDatabaseUrl", () => {
+  const original = process.env.TEST_DATABASE_URL;
+
+  afterEach(() => {
+    if (original === undefined) {
+      delete process.env.TEST_DATABASE_URL;
+    } else {
+      process.env.TEST_DATABASE_URL = original;
+    }
+  });
+
+  it("refuses a database whose name does not end in _test", () => {
+    process.env.TEST_DATABASE_URL = "postgres://palindrome:palindrome@localhost:55432/palindrome";
+
+    expect(() => testDatabaseUrl()).toThrow(/must end in "_test"/);
+  });
+});

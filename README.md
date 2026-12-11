@@ -128,6 +128,14 @@ Come prepared to discuss what you used, how it helped, and how you evaluated the
 | `npm run test`                            | Lint-rule tests, then each app's test suite                  |
 | `npm run db:up` / `db:down` / `db:reset`  | See [Database commands](#database-commands)                  |
 
+## Tests
+
+Backend tests are integration tests: they drive the real Fastify app with `inject` against a real Postgres database, so status codes, response shapes, SQL, constraints, and UUIDv7 generation are all exercised together.
+
+- **They never touch your development data.** Tests use `TEST_DATABASE_URL`, defaulting to `postgres://palindrome:palindrome@localhost:55432/palindrome_test` in the same container as the dev database. The suite refuses to start unless the database name ends in `_test`.
+- **The test database creates itself.** Vitest's global setup creates `palindrome_test` if it is missing and applies the schema, so it works on an existing volume and on a fresh one. Postgres must be running (`npm run db:up`).
+- **Each test starts from an empty table**, and test files run one at a time, so results do not depend on order or on earlier runs.
+
 ## Conventions
 
 - **No code comments.** Intent, trade-offs, and decisions live in this README and in [`tickets/`](tickets/README.md), where they are reviewed. The local ESLint rule `local/no-comments` ([`eslint-rules/no-comments.js`](eslint-rules/no-comments.js)) reports every comment except `/// <reference …>` directives, and `noInlineConfig` makes ESLint ignore `eslint-disable` directives, so the rule cannot be switched off from inside a file. `@ts-ignore` and `@ts-expect-error` are comments too, so they are rejected the same way.
