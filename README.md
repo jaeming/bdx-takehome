@@ -178,6 +178,7 @@ Backend tests are integration tests: they drive the real Fastify app with `injec
 - **E2E fixtures may take an empty `{}` first parameter.** Playwright reads a fixture's destructured first parameter to find its dependencies, so `no-empty-pattern` allows object patterns as parameters in `e2e/` only.
 - **Backend tests are type-checked.** `apps/backend/tsconfig.json` covers `src` and `test` for editors, lint, and `typecheck`; `tsconfig.build.json` compiles only `src` to `dist`.
 - **Environment variables used by the frontend are declared** in `apps/frontend/src/vite-env.d.ts`, so `import.meta.env` is typed rather than `any`.
+- **CI actions are pinned to commit SHAs**, not tags, because a tag can be moved to new code. Current pins: `actions/checkout` v7.0.1 (`3d3c42e`), `actions/setup-node` v7.2.0 (`8fccf15`), `actions/upload-artifact` v7.0.2 (`cf430e0`). Checkout does not persist the job token, and the job's token is read-only.
 - **Commits** follow Conventional Commits and name their ticket, e.g. `fix(frontend): send word field when saving (BUG-001)`. Formatting-only changes are separate commits.
 
 ## Process
