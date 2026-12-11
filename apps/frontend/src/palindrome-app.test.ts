@@ -111,14 +111,52 @@ describe("palindrome-app", () => {
     expect(apiMocks.createPalindrome).not.toHaveBeenCalled();
   });
 
-  it("removes a character when Backspace is pressed", async () => {
+  it("shows the field's current value, so deletions in the field remove boxes", async () => {
     const element = await renderApp();
 
     await typeText(element, "abc");
-    await pressKey(element, "Backspace");
+    await setValue(element, "ab");
 
-    const typedCharacters = getCharacterBoxes(element).map((box) => box.textContent);
-    expect(typedCharacters).toEqual(["a", "b"]);
+    expect(getCharacterBoxes(element).map((box) => box.textContent)).toEqual(["a", "b"]);
+  });
+
+  it.each([
+    ["a😀a", ["a", "😀", "a"]],
+    ["👍🏽", ["👍🏽"]],
+    ["e\u0301", ["e\u0301"]],
+    ["🇯🇵", ["🇯🇵"]],
+  ])("renders %j as one box per user-perceived character", async (text, expected) => {
+    const element = await renderApp();
+
+    await setValue(element, text);
+
+    expect(getCharacterBoxes(element).map((box) => box.textContent)).toEqual(expected);
+  });
+
+  it("clears the word when Escape is pressed in the field", async () => {
+    const element = await renderApp();
+
+    await typeText(element, "level");
+    getWordInput(element).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }),
+    );
+    await settle(element);
+
+    expect(getCharacterBoxes(element)).toHaveLength(0);
+    expect(getWordInput(element).value).toBe("");
+  });
+
+  it("exposes a labelled field whose value is the typed text, and announces the verdict", async () => {
+    const element = await renderApp();
+    const field = getWordInput(element);
+
+    expect(field.getAttribute("aria-label")).toBe("Word or phrase");
+    expect(field.value).toBe("");
+
+    await typeText(element, "level");
+
+    expect(field.value).toBe("level");
+    expect(getFeedback(element).getAttribute("role")).toBe("status");
   });
 
   it("saves the typed palindrome value", async () => {
@@ -270,20 +308,17 @@ async function renderApp(): Promise<PalindromeApp> {
 }
 
 async function typeText(element: PalindromeApp, text: string): Promise<void> {
+  let typed = getWordInput(element).value;
   for (const character of text) {
-    await pressKey(element, character);
+    typed += character;
+    await setValue(element, typed);
   }
 }
 
-async function pressKey(element: PalindromeApp, key: string): Promise<void> {
-  getCharacterInput(element).dispatchEvent(
-    new KeyboardEvent("keydown", {
-      bubbles: true,
-      composed: true,
-      key,
-    }),
-  );
-
+async function setValue(element: PalindromeApp, value: string): Promise<void> {
+  const input = getWordInput(element);
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   await settle(element);
 }
 
@@ -293,9 +328,9 @@ async function settle(element: PalindromeApp): Promise<void> {
   await element.updateComplete;
 }
 
-function getCharacterInput(element: PalindromeApp): HTMLElement {
-  const input = getShadowRoot(element).querySelector<HTMLElement>(".character-input");
-  return requireElement(input, "Expected character input to render.");
+function getWordInput(element: PalindromeApp): HTMLInputElement {
+  const input = getShadowRoot(element).querySelector<HTMLInputElement>("input.word-input");
+  return requireElement(input, "Expected the word input field to render.");
 }
 
 function getCharacterBoxes(element: PalindromeApp): HTMLElement[] {

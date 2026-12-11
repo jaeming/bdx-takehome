@@ -11,13 +11,7 @@ test.describe("the API's limits reach the user", () => {
     await page.goto("/");
     const input = page.getByRole("textbox", { name: "Word or phrase" });
     await input.click();
-    await input.evaluate((element, text) => {
-      const data = new DataTransfer();
-      data.setData("text", text);
-      element.dispatchEvent(
-        new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
-      );
-    }, tooLong);
+    await page.keyboard.insertText(tooLong);
 
     await page.getByRole("button", { name: "Save palindrome" }).click();
 

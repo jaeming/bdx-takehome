@@ -1,10 +1,12 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
+import { live } from "lit/directives/live.js";
 import type { Palindrome } from "./api.js";
 import { createPalindrome, listPalindromes } from "./api.js";
 import { isPalindrome, normalizePalindrome } from "./palindrome.js";
 
 const PAGE_SIZE = 5;
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 @customElement("palindrome-app")
 export class PalindromeApp extends LitElement {
@@ -100,35 +102,14 @@ export class PalindromeApp extends LitElement {
     }
   }
 
+  private handleInput(event: Event): void {
+    this.word = (event.target as HTMLInputElement).value;
+  }
+
   private handleKeydown(event: KeyboardEvent): void {
-    if (event.metaKey || event.ctrlKey || event.altKey) {
-      return;
-    }
-
-    if (event.key === "Backspace") {
-      event.preventDefault();
-      this.word = this.word.slice(0, -1);
-      return;
-    }
-
     if (event.key === "Escape") {
       event.preventDefault();
       this.word = "";
-      return;
-    }
-
-    if (event.key.length === 1) {
-      event.preventDefault();
-      this.word += event.key;
-    }
-  }
-
-  private handlePaste(event: ClipboardEvent): void {
-    const pastedText = event.clipboardData?.getData("text") ?? "";
-
-    if (pastedText.length > 0) {
-      event.preventDefault();
-      this.word += pastedText;
     }
   }
 
@@ -187,7 +168,7 @@ export class PalindromeApp extends LitElement {
 
           ${this.renderCharacterInput()}
 
-          <div class=${this.feedbackClass}>${this.feedbackText}</div>
+          <div class=${this.feedbackClass} role="status">${this.feedbackText}</div>
 
           <button
             class="primary"
@@ -197,7 +178,7 @@ export class PalindromeApp extends LitElement {
             ${this.saving ? "Saving..." : "Save palindrome"}
           </button>
 
-          ${this.message ? html`<p class="message success">${this.message}</p>` : nothing}
+          ${this.message ? html`<p class="message success" role="status">${this.message}</p>` : nothing}
           ${this.renderError()}
         </section>
 
@@ -237,16 +218,21 @@ export class PalindromeApp extends LitElement {
 
   private renderCharacterInput(): TemplateResult {
     return html`
-      <div
-        class="character-input"
-        role="textbox"
-        tabindex="0"
-        aria-label="Word or phrase"
-        aria-description="Each typed character is displayed in its own box."
-        @keydown=${this.handleKeydown}
-        @paste=${this.handlePaste}
-      >
-        ${this.renderCharacterInputContent()}
+      <div class="character-input">
+        <input
+          class="word-input"
+          type="text"
+          aria-label="Word or phrase"
+          aria-description="Each character is displayed in its own box."
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          .value=${live(this.word)}
+          @input=${this.handleInput}
+          @keydown=${this.handleKeydown}
+        />
+        <div class="boxes" aria-hidden="true">${this.renderCharacterInputContent()}</div>
       </div>
     `;
   }
@@ -256,14 +242,15 @@ export class PalindromeApp extends LitElement {
       return html`<span class="placeholder">Start typing</span>`;
     }
 
-    return this.word.split("").map((character) => this.renderCharacterBox(character));
+    return Array.from(graphemes.segment(this.word), ({ segment }) =>
+      this.renderCharacterBox(segment),
+    );
   }
 
   private renderCharacterBox(character: string): TemplateResult {
-    const label = character === " " ? "space" : character;
     const visibleCharacter = character === " " ? "\u00A0" : character;
 
-    return html`<span class="character-box" aria-label=${label}>${visibleCharacter}</span>`;
+    return html`<span class="character-box">${visibleCharacter}</span>`;
   }
 
   private renderError(): TemplateResult | typeof nothing {
@@ -398,11 +385,8 @@ export class PalindromeApp extends LitElement {
     }
 
     .character-input {
-      display: flex;
+      position: relative;
       min-height: 72px;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
       border: 2px solid transparent;
       border-radius: 18px;
       padding: 14px;
@@ -414,9 +398,31 @@ export class PalindromeApp extends LitElement {
         background 160ms ease;
     }
 
-    .character-input:focus {
+    .character-input:focus-within {
       border-color: #6f5aff;
       background: #fff;
+    }
+
+    .word-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      font: inherit;
+      cursor: text;
+    }
+
+    .boxes {
+      display: flex;
+      min-height: 42px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
     }
 
     .placeholder {

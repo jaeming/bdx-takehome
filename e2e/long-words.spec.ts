@@ -36,13 +36,7 @@ test("the success message wraps a long saved word", async ({ page }) => {
   await page.goto("/");
   const input = page.getByRole("textbox", { name: "Word or phrase" });
   await input.click();
-  await input.evaluate((element, text) => {
-    const data = new DataTransfer();
-    data.setData("text", text);
-    element.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
-    );
-  }, LONG_PALINDROME);
+  await page.keyboard.insertText(LONG_PALINDROME);
   await page.getByRole("button", { name: "Save palindrome" }).click();
 
   await expect(page.getByText(/^Saved "abab/)).toBeVisible();
