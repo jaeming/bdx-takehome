@@ -27,31 +27,46 @@ Docker maps Postgres to host port `55432` to avoid clashing with a locally insta
 
 ## Getting started
 
-Install dependencies:
+### Prerequisites
+
+- **Node 22.12 or newer and npm 11.21.3.** The repo pins Node in `.nvmrc` and npm in `packageManager`, and `.npmrc` sets `engine-strict`, so `npm install` refuses to run on a mismatched toolchain instead of silently rewriting `package-lock.json`. With nvm:
+
+  ```sh
+  nvm install && nvm use
+  npm install --global npm@11.21.3
+  ```
+
+- **A Docker-compatible container runtime with Compose**, for Postgres 18. Docker Desktop and Colima both work. With Homebrew and Colima:
+
+  ```sh
+  brew install colima docker docker-compose
+  colima start
+  ```
+
+  Homebrew's `docker-compose` is a CLI plugin. If `docker compose version` fails, add `"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]` to `~/.docker/config.json`.
+
+- **Free ports:** 3000 (frontend), 3001 (API), 55432 (Postgres).
+
+### Run it
 
 ```sh
 npm install
-```
-
-Start Postgres:
-
-```sh
 npm run db:up
-```
-
-Copy the example environment file for the backend:
-
-```sh
 cp .env.example apps/backend/.env
-```
-
-Run both apps:
-
-```sh
 npm run dev
 ```
 
-The frontend runs at `http://localhost:3000` and the backend API runs at `http://localhost:3001`.
+`npm run db:up` returns only once Postgres reports healthy, so `npm run dev` can follow immediately. The frontend runs at `http://localhost:3000` and the API at `http://localhost:3001`; `curl localhost:3001/health` returns `{"ok":true}` when the API is up.
+
+`npm install` installs no package install scripts: `esbuild` and `fsevents` are denied in `allowScripts` because both work from their prebuilt platform packages.
+
+### Database commands
+
+| Command | Effect |
+|---------|--------|
+| `npm run db:up` | Start Postgres and wait until it is healthy |
+| `npm run db:down` | Stop Postgres; data is kept |
+| `npm run db:reset` | Delete all data and start fresh with only the seed palindromes |
 
 ## API
 

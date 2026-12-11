@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Ratified |
+| Status | In QA |
 | Severity | High |
 | Sub-tasks | [TASK-001-DEV](dev.md) · [TASK-001-QA](qa.md) |
 | Related | Blocks every other ticket. Audit findings #13, #22. |
