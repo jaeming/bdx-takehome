@@ -39,3 +39,4 @@
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `787ab8a` | Initial | Pass |
+| 2026-12-11 | `86663b9` | Foundation review fixes landed | Pass: `npm run verify` green; E2E 7/7 beside a running dev stack; CI run 48877386621 green |

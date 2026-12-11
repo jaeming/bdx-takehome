@@ -5,7 +5,7 @@
 | Parent | [TASK-006](ticket.md) |
 | Depends on | [TASK-006-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `2c4d60a` |
+| Verified at SHA | `86663b9` |
 
 ## Script
 
@@ -36,3 +36,4 @@
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `2c4d60a` | Initial | Pass |
+| 2026-12-11 | `86663b9` | Foundation review fixes landed | Pass: `npm run verify` green; E2E 7/7 beside a running dev stack; CI run 48877386621 green |

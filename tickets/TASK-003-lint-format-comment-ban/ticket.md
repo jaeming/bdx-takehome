@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx / Conventions) |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [TASK-003-DEV](dev.md) · [TASK-003-QA](qa.md) |
 | Related | Tooling choice ratified 2026-12-11: ESLint (typescript-eslint, eslint-plugin-lit) + Prettier. |
@@ -35,7 +35,7 @@
 - [x] All acceptance criteria verified at a recorded SHA
 - [x] Rule proven: fixture violations fail lint
 - [x] Verification ladder green
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -68,3 +68,4 @@
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
 - 2026-12-11 — AC2 corrected after the red test disproved the "by construction" claim.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

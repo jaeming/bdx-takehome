@@ -5,7 +5,7 @@
 | Parent | [TASK-004](ticket.md) |
 | Depends on | [TASK-004-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `7fd3da8` |
+| Verified at SHA | `86663b9` |
 
 ## Script
 
@@ -40,3 +40,4 @@ No application code changed in this ticket, so there is nothing new to verify in
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `7fd3da8` | Initial | Pass |
+| 2026-12-11 | `86663b9` | Foundation review fixes landed | Pass: `npm run verify` green; E2E 7/7 beside a running dev stack; CI run 48877386621 green |

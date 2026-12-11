@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [TASK-006-DEV](dev.md) · [TASK-006-QA](qa.md) |
 | Related | Depends on TASK-001 through TASK-005. CI provider ratified 2026-12-11: GitHub Actions. |
@@ -32,7 +32,7 @@
 
 - [x] Green run on `main` at a recorded SHA, linked here ([48871847872](https://github.com/jaeming/bdx-takehome/actions/runs/48871847872))
 - [x] Red run proven (AC4), linked here (see dev.md)
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -63,3 +63,4 @@
 
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

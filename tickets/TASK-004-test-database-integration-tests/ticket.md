@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test honesty / DevEx) |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [TASK-004-DEV](dev.md) · [TASK-004-QA](qa.md) |
 | Related | Audit finding #6 (backend half). Test DB design ratified 2026-12-11: second database `palindrome_test` in the same container. |
@@ -37,6 +37,8 @@
 - **AC5:** Tests that encode today's spec-violating behavior are not written as passing assertions; those cases are left to the BUG tickets, which add them red-first.
 - **AC6:** README documents how tests find their database.
 
+- **AC2 (amended 2026-12-11, foundation review):** backend tests truncate without re-seeding, so each starts from an empty table (seeding is covered by its own test); E2E, which renders the seeds, resets to the seeded state. The guard parses URLs with the same parser `pg` uses, the test process's `DATABASE_URL` is forced to the guarded URL, and concurrent runs queue on an advisory lock.
+
 **Out of scope:** fixing any behavior; this ticket proves what exists.
 
 **Decisions:** none pending.
@@ -46,7 +48,7 @@
 - [x] All acceptance criteria verified at a recorded SHA
 - [x] Guard proven: pointing tests at `palindrome` aborts
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -79,3 +81,4 @@
 
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

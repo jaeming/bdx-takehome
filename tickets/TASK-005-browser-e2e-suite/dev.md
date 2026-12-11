@@ -67,7 +67,7 @@ Both temporary changes reverted; `git diff` empty before commit.
 
 ## Review adjudication
 
-Deferred to the foundation milestone review.
+Adjudicated in [REVIEW-foundation](../REVIEW-foundation.md); this ticket's accepted findings are the rows marked TASK-005.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

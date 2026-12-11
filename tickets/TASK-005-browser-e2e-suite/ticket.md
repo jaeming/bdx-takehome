@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test / DevEx) |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [TASK-005-DEV](dev.md) · [TASK-005-QA](qa.md) |
 | Related | Framework ratified 2026-12-11: Playwright. Depends on TASK-004 (test database). |
@@ -24,6 +24,8 @@
 - **AC4:** The harness has been proven able to fail: a deliberately wrong assertion fails with a readable report and a trace.
 - **AC5:** Failed runs keep a trace and screenshot in `test-results/` (gitignored); README documents `test:e2e`, `test:e2e:ui`, and how to open a trace.
 
+- **AC1 (amended 2026-12-11, foundation review):** E2E uses its own database `palindrome_e2e_test` (not the backend suite's `palindrome_test`, so the two cannot truncate each other) and serves the production build with `vite preview` rather than the dev server, which hides 404s. The console guard covers every page in the context, `console.assert`, and errors just after the last step; the reset applies to API-only tests too.
+
 **Out of scope:** specs for bug behavior; each BUG ticket adds its own, red-first.
 
 **Decisions:** none pending.
@@ -34,7 +36,7 @@
 - [x] Harness proven red (AC4) and green (AC3)
 - [x] Runs alongside `npm run dev` without conflict
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -65,3 +67,4 @@
 
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

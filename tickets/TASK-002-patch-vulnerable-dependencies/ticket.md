@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security / DevEx) |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [TASK-002-DEV](dev.md) · [TASK-002-QA](qa.md) |
 | Related | Audit finding #21. Must land before BUG-005, which relies on Fastify schema validation. |
@@ -41,7 +41,7 @@ Separately, `uuid` is a production dependency of the backend but is imported onl
 
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated if commands changed
 - [x] Ticket index updated
 
@@ -73,3 +73,4 @@ Separately, `uuid` is a production dependency of the backend but is imported onl
 - 2026-12-11 — Drafted from Phase 0 intake.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
 - 2026-12-11 — The Vite 8.1 → 8.4 bump introduced a dev-server command lock that broke TASK-005 AC1; caught by E2E during TASK-007 and fixed under TASK-005. This ticket's QA did not run E2E because the suite did not exist yet.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

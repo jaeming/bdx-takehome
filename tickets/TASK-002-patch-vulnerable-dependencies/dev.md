@@ -55,7 +55,7 @@ A major bump is the only fix, so it is in scope per the ticket. happy-dom is the
 
 ## Review adjudication
 
-Deferred to the foundation milestone review.
+Adjudicated in [REVIEW-foundation](../REVIEW-foundation.md); this ticket's accepted findings are the rows marked TASK-002.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

@@ -77,7 +77,7 @@ Also found while wiring type-aware lint: the backend tests were never type-check
 
 ## Review adjudication
 
-Deferred to the foundation milestone review.
+Adjudicated in [REVIEW-foundation](../REVIEW-foundation.md); this ticket's accepted findings are the rows marked TASK-003.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

@@ -5,7 +5,7 @@
 | Parent | [TASK-001](ticket.md) |
 | Depends on | [TASK-001-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `4b5a1c5` |
+| Verified at SHA | `86663b9` |
 
 ## Stack under test
 
@@ -42,3 +42,4 @@
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `4b5a1c5` | Initial | Pass |
+| 2026-12-11 | `86663b9` | Foundation review fixes landed | Pass: `npm run verify` green; E2E 7/7 beside a running dev stack; CI run 48877386621 green |

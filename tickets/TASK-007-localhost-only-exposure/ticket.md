@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security hardening) |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [TASK-007-DEV](dev.md) · [TASK-007-QA](qa.md) |
 | Related | Audit findings #11, #12. Coordinates with TASK-005 (E2E origin). |
@@ -31,6 +31,8 @@
 - **AC4:** The app works end to end in the browser on 3000; E2E (TASK-005) passes with its origin `http://localhost:3100` configured.
 - **AC5:** `.env.example` and README document `HOST` and `CORS_ORIGIN`.
 
+- **AC1/AC2 (amended 2026-12-11, foundation review):** the bind variable is `API_HOST` (default `localhost`, which binds `127.0.0.1` and `::1`; blank fails at startup), the default origins are `http://localhost:3000` and `http://127.0.0.1:3000` (both are how the dev URL can be opened), origins must be exact, and `ALLOWED_HOSTS` rejects requests addressed to non-loopback host names (DNS rebinding).
+
 **Out of scope:** authentication; production deployment config.
 
 **Decisions:** none pending.
@@ -39,7 +41,7 @@
 
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -72,3 +74,4 @@
 
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.

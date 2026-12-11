@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [TASK-001-DEV](dev.md) · [TASK-001-QA](qa.md) |
 | Related | Blocks every other ticket. Audit findings #13, #22. |
@@ -35,6 +35,8 @@
 - **AC3:** The README lists every prerequisite (Node and npm versions, a Docker-compatible runtime with Colima and Docker Desktop as named options) and the repo pins them: Node in `.nvmrc` and `engines.node`, npm in `packageManager` and `engines.npm`. Given the pinned toolchain, `npm install` leaves `package-lock.json` unchanged.
 - **AC4:** Given the stack is running, when the page loads, then the browser console has zero errors and zero 404s.
 
+- **AC3 (amended 2026-12-11, foundation review):** Node is pinned to the 22 major (`engines.node` `^22.12.0`, `.nvmrc` 22.24.0); the original `>=22.12.0` admitted Node 25.
+
 **Out of scope:** retrying DB connections at runtime (BUG-006); exposure and CORS (TASK-007).
 
 **Decisions:** none pending; container runtime choice (Colima) ratified 2026-12-11 for this machine. The README stays runtime-neutral.
@@ -43,7 +45,7 @@
 
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated (foundation milestone review)
+- [x] Blind reviews and red team adjudicated ([REVIEW-foundation](../REVIEW-foundation.md))
 - [x] README updated
 - [x] Ticket index updated
 
@@ -76,3 +78,4 @@
 - 2026-12-11 — Drafted from Phase 0 intake.
 - 2026-12-11 — Added the npm pin after the lockfile rewrite was caught post-commit.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.
