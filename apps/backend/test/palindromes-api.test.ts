@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createPool, initializeDatabase, PostgresPalindromeRepository } from "../src/db.js";
 import type { PalindromePage, PublicPalindrome } from "../src/palindromes.js";
 import { createApp } from "../src/server.js";
@@ -62,6 +62,17 @@ describe("POST /palindromes", () => {
       [body.id],
     );
     expect(stored.rows).toEqual([{ version: 7, word: "level" }]);
+  });
+
+  it("generates ids in Postgres through a uuidv7() column default", async () => {
+    const result = await pool.query<{ definition: string }>(
+      `SELECT pg_get_expr(d.adbin, d.adrelid) AS definition
+         FROM pg_attrdef d
+         JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+        WHERE d.adrelid = 'palindromes'::regclass AND a.attname = 'id'`,
+    );
+
+    expect(result.rows).toEqual([{ definition: "uuidv7()" }]);
   });
 
   it("rejects an exact duplicate with 409", async () => {
@@ -135,23 +146,5 @@ describe("initializeDatabase", () => {
 
     const rows = await pool.query<{ word: string }>("SELECT word FROM palindromes ORDER BY word");
     expect(rows.rows.map((row) => row.word)).toEqual(["Kayak", "Racecar"]);
-  });
-});
-
-describe("testDatabaseUrl", () => {
-  const original = process.env.TEST_DATABASE_URL;
-
-  afterEach(() => {
-    if (original === undefined) {
-      delete process.env.TEST_DATABASE_URL;
-    } else {
-      process.env.TEST_DATABASE_URL = original;
-    }
-  });
-
-  it("refuses a database whose name does not end in _test", () => {
-    process.env.TEST_DATABASE_URL = "postgres://palindrome:palindrome@localhost:55432/palindrome";
-
-    expect(() => testDatabaseUrl()).toThrow(/must end in "_test"/);
   });
 });

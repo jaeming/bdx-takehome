@@ -148,9 +148,10 @@ Come prepared to discuss what you used, how it helped, and how you evaluated the
 
 Backend tests are integration tests: they drive the real Fastify app with `inject` against a real Postgres database, so status codes, response shapes, SQL, constraints, and UUIDv7 generation are all exercised together.
 
-- **They never touch your development data.** Tests use `TEST_DATABASE_URL`, defaulting to `postgres://palindrome:palindrome@localhost:55432/palindrome_test` in the same container as the dev database. The suite refuses to start unless the database name ends in `_test`.
-- **The test database creates itself.** Vitest's global setup creates `palindrome_test` if it is missing and applies the schema, so it works on an existing volume and on a fresh one. Postgres must be running (`npm run db:up`).
+- **They never touch your development data.** Tests use `TEST_DATABASE_URL`, defaulting to `postgres://palindrome:palindrome@localhost:55432/palindrome_test` in the same container as the dev database. The suite refuses to start unless the database name, as parsed by the same parser `pg` uses, ends in `_test`, and the test process's `DATABASE_URL` is overridden to that URL, so even code that calls `createPool()` without arguments lands on the test database.
+- **The test database creates itself.** Vitest's global setup creates `palindrome_test` if it is missing (connecting to the `postgres` maintenance database only when it has to) and applies the schema, so it works on an existing volume and on a fresh one. Postgres must be running (`npm run db:up`).
 - **Each test starts from an empty table**, and test files run one at a time, so results do not depend on order or on earlier runs.
+- **Concurrent runs queue instead of colliding.** A run holds a Postgres advisory lock for its duration; a second run prints which Postgres process it is waiting for and fails after 60 seconds with the exact command to clear a stuck lock, rather than hanging.
 
 ### End-to-end tests
 
