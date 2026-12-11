@@ -119,11 +119,23 @@ Come prepared to discuss what you used, how it helped, and how you evaluated the
 
 ## Useful commands
 
-```sh
-npm run build
-npm run test
-npm run db:down
-```
+| Command                                   | What it does                                                 |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `npm run build`                           | Compile the backend to `dist/` and build the frontend bundle |
+| `npm run typecheck`                       | Type-check both apps, including their tests                  |
+| `npm run lint`                            | ESLint, type-aware, across the repo                          |
+| `npm run format` / `npm run format:check` | Apply / verify Prettier formatting                           |
+| `npm run test`                            | Lint-rule tests, then each app's test suite                  |
+| `npm run db:up` / `db:down` / `db:reset`  | See [Database commands](#database-commands)                  |
+
+## Conventions
+
+- **No code comments.** Intent, trade-offs, and decisions live in this README and in [`tickets/`](tickets/README.md), where they are reviewed. The local ESLint rule `local/no-comments` ([`eslint-rules/no-comments.js`](eslint-rules/no-comments.js)) reports every comment except `/// <reference …>` directives, and `noInlineConfig` makes ESLint ignore `eslint-disable` directives, so the rule cannot be switched off from inside a file. `@ts-ignore` and `@ts-expect-error` are comments too, so they are rejected the same way.
+- **Formatting is Prettier's** (`printWidth` 100); there is nothing to discuss in review.
+- **Lint is type-aware** (`typescript-eslint` `recommendedTypeChecked`), with `eslint-plugin-lit` for the frontend. One rule is off for frontend source: `@typescript-eslint/unbound-method`, because Lit calls template event listeners such as `@click=${this.savePalindrome}` with `this` bound to the host element, which the rule cannot see.
+- **Backend tests are type-checked.** `apps/backend/tsconfig.json` covers `src` and `test` for editors, lint, and `typecheck`; `tsconfig.build.json` compiles only `src` to `dist`.
+- **Environment variables used by the frontend are declared** in `apps/frontend/src/vite-env.d.ts`, so `import.meta.env` is typed rather than `any`.
+- **Commits** follow Conventional Commits and name their ticket, e.g. `fix(frontend): send word field when saving (BUG-001)`. Formatting-only changes are separate commits.
 
 ## Process
 

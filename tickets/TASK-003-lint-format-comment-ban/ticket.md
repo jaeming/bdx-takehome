@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx / Conventions) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [TASK-003-DEV](dev.md) · [TASK-003-QA](qa.md) |
 | Related | Tooling choice ratified 2026-12-11: ESLint (typescript-eslint, eslint-plugin-lit) + Prettier. |
@@ -21,7 +21,7 @@
 ## Acceptance criteria (Product)
 
 - **AC1:** `npm run lint` lints both workspaces with typescript-eslint (type-aware) and eslint-plugin-lit, and `npm run format:check` verifies Prettier formatting; both exit non-zero on violations.
-- **AC2:** A local ESLint rule `local/no-comments` reports every comment in `.ts` files except `/// <reference …>` triple-slash directives. It also catches `eslint-disable` and `@ts-*` directives, because those are comments. Disabling it inline is impossible by construction, since the disable directive is itself a comment.
+- **AC2:** A local ESLint rule `local/no-comments` reports every comment in `.ts` files except `/// <reference …>` triple-slash directives. It also catches `eslint-disable` and `@ts-*` directives, because those are comments. ESLint's `noInlineConfig` is on, so a file cannot switch the rule off: inline directives are ignored and reported. *(Corrected during Dev: the draft claimed this held "by construction"; the red test proved a file-level `/* eslint-disable */` silences the rule unless `noInlineConfig` is set.)*
 - **AC3:** The two existing comments that describe defects (`palindrome-app.ts:40-41` "Candidate task…" and `:121` "Intentional take-home bug…") are removed; that information now lives in BUG-002 and BUG-004. `npm run lint` is green on the result.
 - **AC4:** The README gains a Conventions section and lists the lint and format commands.
 
@@ -32,12 +32,12 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified at a recorded SHA
-- [ ] Rule proven: fixture violations fail lint
-- [ ] Verification ladder green
+- [x] All acceptance criteria verified at a recorded SHA
+- [x] Rule proven: fixture violations fail lint
+- [x] Verification ladder green
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
@@ -67,3 +67,4 @@
 
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — AC2 corrected after the red test disproved the "by construction" claim.
