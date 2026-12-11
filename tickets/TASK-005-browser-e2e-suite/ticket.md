@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test / DevEx) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [TASK-005-DEV](dev.md) · [TASK-005-QA](qa.md) |
 | Related | Framework ratified 2026-12-11: Playwright. Depends on TASK-004 (test database). |
@@ -30,13 +30,13 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified at a recorded SHA
-- [ ] Harness proven red (AC4) and green (AC3)
-- [ ] Runs alongside `npm run dev` without conflict
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified at a recorded SHA
+- [x] Harness proven red (AC4) and green (AC3)
+- [x] Runs alongside `npm run dev` without conflict
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
