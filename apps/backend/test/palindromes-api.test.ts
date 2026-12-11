@@ -306,3 +306,36 @@ describe("API boundary: pagination", () => {
     }
   });
 });
+
+describe("GET /palindromes: deterministic order", () => {
+  it("pages through rows with identical created_at exactly once each, newest id first", async () => {
+    const words = Array.from({ length: 20 }, (_, i) => `tie${String(i).padStart(2, "0")}eit`);
+    await pool.query("BEGIN");
+    for (const word of words) {
+      await pool.query("INSERT INTO palindromes (word, normalized_word) VALUES ($1, $2)", [
+        word,
+        word,
+      ]);
+    }
+    await pool.query("COMMIT");
+    const expected = (
+      await pool.query<{ id: string }>("SELECT id FROM palindromes ORDER BY id DESC")
+    ).rows.map((row) => row.id);
+    const distinctTimestamps = await pool.query<{ count: string }>(
+      "SELECT count(DISTINCT created_at) FROM palindromes",
+    );
+    expect(distinctTimestamps.rows[0].count).toBe("1");
+
+    for (const pageSize of [1, 3, 7]) {
+      const seen: string[] = [];
+      for (let page = 1; seen.length < words.length; page += 1) {
+        const body = (await list(`?page=${page}&pageSize=${pageSize}`)).json<PalindromePage>();
+        seen.push(...body.items.map((item) => item.id));
+        if (body.items.length === 0) {
+          break;
+        }
+      }
+      expect(seen).toEqual(expected);
+    }
+  });
+});

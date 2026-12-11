@@ -139,7 +139,7 @@ export class PostgresPalindromeRepository implements PalindromeRepository {
       `
         SELECT id, word, normalized_word, created_at, count(*) OVER() AS total_count
         FROM palindromes
-        ORDER BY created_at DESC
+        ORDER BY created_at DESC, id DESC
         LIMIT $1 OFFSET $2
       `,
       [limit, offset],
