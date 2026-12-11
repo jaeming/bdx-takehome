@@ -71,6 +71,33 @@ describe("createPalindrome", () => {
   });
 });
 
+describe("request failures", () => {
+  it("reports the status when an error response is not JSON (e.g. a proxy's HTML 502)", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("<html>Bad Gateway</html>", {
+        status: 502,
+        headers: { "Content-Type": "text/html" },
+      }),
+    );
+
+    await expect(listPalindromes(1, 5)).rejects.toThrow("Request failed (502).");
+  });
+
+  it("says the server could not be reached when the network request fails", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(listPalindromes(1, 5)).rejects.toThrow("Couldn't reach the server.");
+  });
+
+  it("rejects a successful response that is not JSON", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 204 }));
+
+    await expect(listPalindromes(1, 5)).rejects.toThrow(
+      "Unexpected response from the server (204).",
+    );
+  });
+});
+
 describe("listPalindromes", () => {
   it("GETs the requested page and page size", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { items: [], page: 2, pageSize: 5, total: 0 }));

@@ -33,17 +33,39 @@ export async function createPalindrome(word: string): Promise<Palindrome> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, init);
-  const body = (await response.json()) as unknown;
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, init);
+  } catch {
+    throw new Error("Couldn't reach the server.");
+  }
+
+  const body = await readJson(response);
 
   if (!response.ok) {
-    throw new Error(getResponseError(body));
+    throw new Error(getResponseError(body) ?? `Request failed (${response.status}).`);
+  }
+
+  if (body === undefined) {
+    throw new Error(`Unexpected response from the server (${response.status}).`);
   }
 
   return body as T;
 }
 
-function getResponseError(body: unknown): string {
+async function readJson(response: Response): Promise<unknown> {
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    return undefined;
+  }
+
+  try {
+    return (await response.json()) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+function getResponseError(body: unknown): string | undefined {
   if (
     typeof body === "object" &&
     body !== null &&
@@ -53,5 +75,5 @@ function getResponseError(body: unknown): string {
     return body.error;
   }
 
-  return "Request failed.";
+  return undefined;
 }

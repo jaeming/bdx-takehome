@@ -30,7 +30,10 @@ export class PalindromeApp extends LitElement {
   private message = "";
 
   @state()
-  private error = "";
+  private saveError = "";
+
+  @state()
+  private loadError = "";
 
   private latestLoad = 0;
 
@@ -78,17 +81,17 @@ export class PalindromeApp extends LitElement {
   private async loadPalindromes(): Promise<void> {
     const request = ++this.latestLoad;
     this.loading = true;
-    this.error = "";
 
     try {
       const result = await listPalindromes(this.page, PAGE_SIZE);
       if (request === this.latestLoad) {
         this.palindromes = result.items;
         this.total = result.total;
+        this.loadError = "";
       }
     } catch (error) {
       if (request === this.latestLoad) {
-        this.error = getErrorMessage(error);
+        this.loadError = getErrorMessage(error);
       }
     } finally {
       if (request === this.latestLoad) {
@@ -135,7 +138,7 @@ export class PalindromeApp extends LitElement {
     }
 
     this.saving = true;
-    this.error = "";
+    this.saveError = "";
     this.message = "";
 
     try {
@@ -145,7 +148,7 @@ export class PalindromeApp extends LitElement {
       this.page = 1;
       void this.loadPalindromes();
     } catch (error) {
-      this.error = getErrorMessage(error);
+      this.saveError = getErrorMessage(error);
     } finally {
       this.saving = false;
     }
@@ -157,7 +160,11 @@ export class PalindromeApp extends LitElement {
   }
 
   private clearError(): void {
-    this.error = "";
+    this.saveError = "";
+  }
+
+  private retryLoad(): void {
+    void this.loadPalindromes();
   }
 
   render(): TemplateResult {
@@ -198,22 +205,26 @@ export class PalindromeApp extends LitElement {
           <div class="list-header">
             <div>
               <h2 id="saved-title">Saved palindromes</h2>
-              <p class="hint">${this.total} saved total</p>
+              ${this.loadError ? nothing : html`<p class="hint">${this.total} saved total</p>`}
             </div>
-            <div class="page-count">Page ${this.page} of ${this.totalPages}</div>
+            ${
+              this.loadError
+                ? nothing
+                : html`<div class="page-count">Page ${this.page} of ${this.totalPages}</div>`
+            }
           </div>
 
           ${this.renderList()}
 
           <div class="pagination">
             <button
-              ?disabled=${this.page <= 1 || this.loading}
+              ?disabled=${this.page <= 1 || this.loading || Boolean(this.loadError)}
               @click=${() => this.goToPage(this.page - 1)}
             >
               Previous
             </button>
             <button
-              ?disabled=${this.page >= this.totalPages || this.loading}
+              ?disabled=${this.page >= this.totalPages || this.loading || Boolean(this.loadError)}
               @click=${() => this.goToPage(this.page + 1)}
             >
               Next
@@ -256,13 +267,13 @@ export class PalindromeApp extends LitElement {
   }
 
   private renderError(): TemplateResult | typeof nothing {
-    if (!this.error) {
+    if (!this.saveError) {
       return nothing;
     }
 
     return html`
       <div class="message error" role="alert">
-        <span>${this.error}</span>
+        <span>${this.saveError}</span>
         <button class="dismiss-error" aria-label="Dismiss error" @click=${this.clearError}>
           ×
         </button>
@@ -273,6 +284,15 @@ export class PalindromeApp extends LitElement {
   private renderList(): TemplateResult {
     if (this.loading) {
       return html`<p class="empty">Loading saved palindromes...</p>`;
+    }
+
+    if (this.loadError) {
+      return html`
+        <div class="message error load-error" role="alert">
+          <span>Couldn't load saved palindromes. ${this.loadError}</span>
+          <button class="retry" @click=${this.retryLoad}>Retry</button>
+        </div>
+      `;
     }
 
     if (this.palindromes.length === 0) {
@@ -535,7 +555,8 @@ export class PalindromeApp extends LitElement {
       color: #667085;
     }
 
-    .empty {
+    .empty,
+    .load-error {
       margin: 20px 0;
     }
 

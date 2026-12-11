@@ -205,6 +205,45 @@ describe("palindrome-app", () => {
     expect(getText(element)).toContain("7 saved total");
   });
 
+  it("shows a load failure with Retry instead of claiming the list is empty", async () => {
+    apiMocks.listPalindromes.mockRejectedValue(new Error("Database unavailable."));
+
+    const element = await renderApp();
+
+    expect(getText(element)).toContain("Couldn't load saved palindromes.");
+    expect(getText(element)).toContain("Database unavailable.");
+    expect(getText(element)).not.toContain("No palindromes saved yet.");
+    expect(getText(element)).not.toContain("0 saved total");
+    expect(getRetryButton(element)).toBeDefined();
+  });
+
+  it("loads the list again when Retry is clicked", async () => {
+    apiMocks.listPalindromes.mockRejectedValueOnce(new Error("Database unavailable."));
+    const element = await renderApp();
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["level"], 1));
+
+    getRetryButton(element).click();
+    await settle(element);
+
+    expect(getListedWords(element)).toEqual(["level"]);
+    expect(getText(element)).not.toContain("Couldn't load saved palindromes.");
+  });
+
+  it("keeps a save error visible when the user changes page", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["f", "e", "d", "c", "b"], 6));
+    apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
+    const element = await renderApp();
+
+    await typeText(element, "level");
+    getSaveButton(element).click();
+    await settle(element);
+    apiMocks.listPalindromes.mockResolvedValue(page(2, ["a"], 6));
+    getNextButton(element).click();
+    await settle(element);
+
+    expect(getText(element)).toContain("Palindrome has already been saved.");
+  });
+
   it("dismisses API errors", async () => {
     apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
 
@@ -283,6 +322,11 @@ function getListedWords(element: PalindromeApp): string[] {
   return Array.from(getShadowRoot(element).querySelectorAll("li span")).map(
     (item) => item.textContent ?? "",
   );
+}
+
+function getRetryButton(element: PalindromeApp): HTMLButtonElement {
+  const button = getShadowRoot(element).querySelector<HTMLButtonElement>("button.retry");
+  return requireElement(button, "Expected Retry button to render.");
 }
 
 function getNextButton(element: PalindromeApp): HTMLButtonElement {
