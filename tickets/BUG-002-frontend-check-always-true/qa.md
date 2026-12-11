@@ -4,29 +4,26 @@
 |-------|-------|
 | Parent | [BUG-002](ticket.md) |
 | Depends on | [BUG-002-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
-
-## Script
-
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC2 | chrome-devtools: type `hello` | "Not a palindrome yet."; Save disabled; screenshot |
-| 2 | AC1 | Escape; type `A man, a plan, a canal: Panama` | "Looks like a palindrome."; Save enabled; screenshot |
-| 3 | AC3 | Escape; check Save; type `!!!`; check Save | disabled both times |
-| 4 | AC4 | For each shared vector, compare the UI verdict with `POST` result | agree |
-| 5 | — | Console | no errors |
+| Status | Pass |
+| Verified at SHA | `2873fbd` |
 
 ## Results
 
-| Step | Observed | Evidence |
-|------|----------|----------|
+| Step | AC | Observed | Evidence |
+|------|----|----------|----------|
+| 1 | AC3 | Fresh load: "Enter a word or phrase to begin.", Save `disabled` | snapshot |
+| 2 | AC2 | Typed `hello`: "Not a palindrome yet.", Save `disabled` | [`evidence/after-hello-not-palindrome.png`](evidence/after-hello-not-palindrome.png), snapshot |
+| 3 | AC1 | Typed `Never odd or even`: "Looks like a palindrome.", Save enabled | [`evidence/after-phrase-palindrome.png`](evidence/after-phrase-palindrome.png), snapshot |
+| 4 | AC3 | Typed `!!!`: "Add at least one letter or digit.", Save `disabled` | snapshot |
+| 5 | AC4 | Frontend and backend each pass all 27 shared cases | `npm run verify` |
+| 6 | — | Console: Lit dev-mode warning only | chrome-devtools |
 
 ## Verdict
 
-Pending.
+**Pass** at `2873fbd`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `2873fbd` | Initial | Pass |

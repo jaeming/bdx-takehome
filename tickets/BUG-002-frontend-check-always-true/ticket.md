@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Critical |
 | Sub-tasks | [BUG-002-DEV](dev.md) · [BUG-002-QA](qa.md) |
 | Related | README candidate task 4–5. Shares the normalization rule with BUG-003. Audit finding #2. |
@@ -37,13 +37,13 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] E2E specs cover valid, invalid, and empty input
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] E2E specs cover valid, invalid, and empty input
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README "Candidate task" section reflects completion
-- [ ] Ticket index updated
+- [x] README "Candidate task" section reflects completion
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

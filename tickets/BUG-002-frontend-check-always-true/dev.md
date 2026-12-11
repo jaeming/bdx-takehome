@@ -3,42 +3,63 @@
 | Field | Value |
 |-------|-------|
 | Parent | [BUG-002](ticket.md) |
-| Status | Not started |
-| Base commit | — |
-| Fix commit(s) | — |
+| Status | Done |
+| Base commit | `847f18b` |
+| Fix commit(s) | `2873fbd` |
 
 ## Plan
 
-1. Write T1 against the shared vectors and T2–T4 component tests; run; confirm negatives fail because the stub returns `true`.
-2. Write `e2e/palindrome-check.spec.ts` (T5); confirm red.
-3. Implement `isPalindrome` per the ratified rule (BUG-003 decision) as a pure exported function, used by the getter.
-4. Green, ladder, comment audit, commit `fix(frontend): implement palindrome check (BUG-002)`.
+1. Red tests: the shared cases against a new `palindrome.ts`; component tests for non-palindrome, phrase, empty, punctuation-only, whitespace-only, and Save not calling the API; E2E for the same in a real browser.
+2. `apps/frontend/src/palindrome.ts`: the same rule as the backend (BUG-003), exported as pure functions.
+3. Component: `isPalindrome` uses it; feedback distinguishes empty (neutral), no letters or digits ("Add at least one letter or digit."), palindrome, and not yet.
 
 ## Red run (tests before fix)
 
 ```
+× says a non-palindrome is not one and keeps Save disabled
+  AssertionError: expected 'Looks like a palindrome.' to be 'Not a palindrome yet.'
+× keeps Save disabled before anything is typed       expected false to be true
+× asks for a letter or digit when the input "!!!" / "   " has none …
+× does not call the API when Save is clicked for a non-palindrome
+FAIL src/palindrome.test.ts   Failed to resolve import "./palindrome.js"
+
+✘ e2e › a non-palindrome is reported and cannot be saved
+✓ e2e › a palindromic phrase is accepted and can be saved     (passes against the stub: the original blind spot)
+✘ e2e › punctuation alone cannot be saved
+✘ e2e › Save starts disabled
 ```
+
+## Incident during Dev
+
+After the fix, the frontend summary read "Tests 16 passed" while `palindrome.test.ts` had failed to load (0 tests): under happy-dom, `import.meta.url` is not a `file:` URL, so `readFileSync` threw at import. `npm run verify` failed and caught it; the summary line alone would not have. Fixed by importing the cases as a JSON module (`resolveJsonModule`), which Vite resolves in every environment. 70 frontend tests now run, 54 of them the shared cases. Lesson applied from here on: read "Test Files", not only "Tests".
 
 ## Changes
 
 | File | Change |
 |------|--------|
+| `apps/frontend/src/palindrome.ts` | new: `normalizePalindrome`, `isPalindrome` |
+| `apps/frontend/src/palindrome.test.ts` | new: 54 tests from the shared cases |
+| `apps/frontend/src/palindrome-app.ts` | real check; feedback states and neutral empty style |
+| `apps/frontend/src/palindrome-app.test.ts` | negative, empty, no-letters, and no-API-call tests |
+| `apps/frontend/tsconfig.json` | `resolveJsonModule` |
+| `e2e/palindrome-check.spec.ts` | new: four browser checks |
+| `README.md` | candidate task 4 marked done |
 
 ## Verification ladder
 
 | Rung | Command | Result |
 |------|---------|--------|
-| Typecheck / build | `npm run build` | |
-| Lint | `npm run lint` | |
-| Unit + integration | `npm run test` | |
-| E2E | `npm run test:e2e` | |
-| Comment audit | | |
+| Verify | `npm run verify` | green: 119 backend, 70 frontend, 32 rule tests |
+| E2E | `npm run test:e2e` | 13/13 |
+| Browser | chrome-devtools | see QA |
 
 ## Review adjudication
+
+Deferred to the bug-fix milestone review.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|
 
 ## Log
 
-- 2026-12-11 — Drafted.
+- 2026-12-11 — Implemented.
