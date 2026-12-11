@@ -60,3 +60,23 @@ test.describe("word entry", () => {
     await expect(page.getByRole("status")).toContainText("Looks like a palindrome.");
   });
 });
+
+test.describe("word entry on a touch phone", () => {
+  test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
+
+  test("tapping the field focuses a real text input and typing works", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("textbox", { name: "Word or phrase" }).tap();
+
+    const focused = await page.evaluate(() => {
+      const host = document.querySelector("palindrome-app");
+      const active = host?.shadowRoot?.activeElement;
+      return active ? `${active.tagName}:${(active as HTMLInputElement).type}` : "none";
+    });
+    expect(focused).toBe("INPUT:text");
+
+    await page.keyboard.insertText("noon");
+    await expect(boxes(page)).toHaveText(["n", "o", "o", "n"]);
+  });
+});

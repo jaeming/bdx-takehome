@@ -386,6 +386,8 @@ export class PalindromeApp extends LitElement {
 
     .character-input {
       position: relative;
+      display: flex;
+      align-items: center;
       min-height: 72px;
       border: 2px solid transparent;
       border-radius: 18px;
@@ -418,6 +420,7 @@ export class PalindromeApp extends LitElement {
 
     .boxes {
       display: flex;
+      flex: 1;
       min-height: 42px;
       flex-wrap: wrap;
       align-items: center;
