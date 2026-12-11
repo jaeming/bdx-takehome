@@ -98,6 +98,10 @@ export class PalindromeApp extends LitElement {
         this.total = result.total;
         this.loadError = "";
         this.hasLoaded = true;
+        if (this.page > this.totalPages) {
+          this.page = this.totalPages;
+          void this.loadPalindromes();
+        }
       }
     } catch (error) {
       if (request === this.latestLoad) {
@@ -131,9 +135,12 @@ export class PalindromeApp extends LitElement {
     this.message = "";
 
     try {
-      const created = await createPalindrome(this.word);
+      const submitted = this.word;
+      const created = await createPalindrome(submitted);
       this.message = `Saved "${created.word}".`;
-      this.word = "";
+      if (this.word === submitted) {
+        this.word = "";
+      }
       this.page = 1;
       void this.loadPalindromes();
     } catch (error) {

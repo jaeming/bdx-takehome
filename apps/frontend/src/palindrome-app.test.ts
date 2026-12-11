@@ -349,6 +349,77 @@ describe("palindrome-app", () => {
     expect(getText(element)).not.toContain("No palindromes saved yet.");
   });
 
+  it("keeps text typed while a save is in flight", async () => {
+    const pendingSave = deferred<Palindrome>();
+    apiMocks.createPalindrome.mockReturnValue(pendingSave.promise);
+    const element = await renderApp();
+
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await setValue(element, "civic, then my next one");
+    pendingSave.resolve(palindrome("civic"));
+    await settle(element);
+
+    expect(getWordInput(element).value).toBe("civic, then my next one");
+    expect(getText(element)).toContain('Saved "civic".');
+  });
+
+  it("clears the field after a save when nothing new was typed", async () => {
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("civic"));
+    const element = await renderApp();
+
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(getWordInput(element).value).toBe("");
+  });
+
+  it("saves once when Save is clicked twice", async () => {
+    const pendingSave = deferred<Palindrome>();
+    apiMocks.createPalindrome.mockReturnValue(pendingSave.promise);
+    const element = await renderApp();
+
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    getSaveButton(element).click();
+    pendingSave.resolve(palindrome("civic"));
+    await settle(element);
+
+    expect(apiMocks.createPalindrome).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays on the current page when a save is rejected", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["f", "e", "d", "c", "b"], 6));
+    apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
+    const element = await renderApp();
+    apiMocks.listPalindromes.mockResolvedValue(page(2, ["a"], 6));
+    getNextButton(element).click();
+    await settle(element);
+
+    await typeText(element, "level");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(getText(element)).toContain("Page 2 of 2");
+    expect(getListedWords(element)).toEqual(["a"]);
+  });
+
+  it("moves back to the last page when the total shrinks underneath the current page", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["f", "e", "d", "c", "b"], 6));
+    const element = await renderApp();
+    apiMocks.listPalindromes
+      .mockResolvedValueOnce(page(2, [], 3))
+      .mockResolvedValueOnce(page(1, ["c", "b", "a"], 3));
+
+    getNextButton(element).click();
+    await settle(element);
+    await settle(element);
+
+    expect(getText(element)).toContain("Page 1 of 1");
+    expect(getListedWords(element)).toEqual(["c", "b", "a"]);
+  });
+
   it("dismisses API errors", async () => {
     apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
 
