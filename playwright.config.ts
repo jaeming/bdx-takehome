@@ -30,7 +30,7 @@ export default defineConfig({
       cwd: "apps/frontend",
       url: E2E.frontendUrl,
       reuseExistingServer: false,
-      env: { VITE_API_URL: E2E.apiUrl },
+      env: { VITE_API_URL: E2E.apiUrl, FRONTEND_CACHE_DIR: "node_modules/.vite-e2e" },
     },
   ],
 });
