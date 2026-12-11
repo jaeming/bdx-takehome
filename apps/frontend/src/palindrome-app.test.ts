@@ -313,6 +313,42 @@ describe("palindrome-app", () => {
     expect(getText(element)).toContain("Palindrome has already been saved.");
   });
 
+  it("does not show a zero total before the first load has succeeded", async () => {
+    apiMocks.listPalindromes.mockReturnValue(new Promise<PalindromePage>(() => undefined));
+
+    const element = await renderApp();
+
+    expect(getText(element)).toContain("Loading saved palindromes");
+    expect(getText(element)).not.toContain("0 saved total");
+    expect(getText(element)).not.toContain("Page 1 of 1");
+  });
+
+  it("shows a load error when the reload after a successful save fails", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["level"], 1));
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("civic"));
+    const element = await renderApp();
+    apiMocks.listPalindromes.mockRejectedValue(new Error("Database unavailable."));
+
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(getText(element)).toContain("Couldn't load saved palindromes.");
+  });
+
+  it("keeps a load error visible when a save then fails", async () => {
+    apiMocks.listPalindromes.mockRejectedValue(new Error("Database unavailable."));
+    apiMocks.createPalindrome.mockRejectedValue(new Error("Database unavailable."));
+    const element = await renderApp();
+
+    await typeText(element, "level");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(getText(element)).toContain("Couldn't load saved palindromes.");
+    expect(getText(element)).not.toContain("No palindromes saved yet.");
+  });
+
   it("dismisses API errors", async () => {
     apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
 

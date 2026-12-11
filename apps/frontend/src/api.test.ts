@@ -72,6 +72,25 @@ describe("createPalindrome", () => {
 });
 
 describe("request failures", () => {
+  it("gives up with a clear message when the server never answers", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("The operation was aborted.", "AbortError")),
+          );
+        }),
+    );
+
+    const pending = expect(listPalindromes(1, 5)).rejects.toThrow(
+      "The server did not respond in time.",
+    );
+    await vi.advanceTimersByTimeAsync(10_000);
+    await pending;
+    vi.useRealTimers();
+  });
+
   it("reports the status when an error response is not JSON (e.g. a proxy's HTML 502)", async () => {
     fetchMock.mockResolvedValue(
       new Response("<html>Bad Gateway</html>", {

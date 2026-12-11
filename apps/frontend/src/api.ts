@@ -32,12 +32,23 @@ export async function createPalindrome(word: string): Promise<Palindrome> {
   });
 }
 
+const REQUEST_TIMEOUT_MS = 10_000;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, init);
+    response = await fetch(`${API_URL}${path}`, { ...init, signal: controller.signal });
   } catch {
-    throw new Error("Couldn't reach the server.");
+    throw new Error(
+      controller.signal.aborted
+        ? "The server did not respond in time."
+        : "Couldn't reach the server.",
+    );
+  } finally {
+    clearTimeout(timer);
   }
 
   const body = await readJson(response);

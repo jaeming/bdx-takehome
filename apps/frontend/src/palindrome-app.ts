@@ -37,6 +37,9 @@ export class PalindromeApp extends LitElement {
   @state()
   private loadError = "";
 
+  @state()
+  private hasLoaded = false;
+
   private latestLoad = 0;
 
   connectedCallback(): void {
@@ -58,6 +61,10 @@ export class PalindromeApp extends LitElement {
     }
 
     return this.isPalindrome ? "feedback valid" : "feedback invalid";
+  }
+
+  private get showCounts(): boolean {
+    return this.hasLoaded && !this.loadError;
   }
 
   private get totalPages(): number {
@@ -90,6 +97,7 @@ export class PalindromeApp extends LitElement {
         this.palindromes = result.items;
         this.total = result.total;
         this.loadError = "";
+        this.hasLoaded = true;
       }
     } catch (error) {
       if (request === this.latestLoad) {
@@ -186,12 +194,12 @@ export class PalindromeApp extends LitElement {
           <div class="list-header">
             <div>
               <h2 id="saved-title">Saved palindromes</h2>
-              ${this.loadError ? nothing : html`<p class="hint">${this.total} saved total</p>`}
+              ${this.showCounts ? html`<p class="hint">${this.total} saved total</p>` : nothing}
             </div>
             ${
-              this.loadError
-                ? nothing
-                : html`<div class="page-count">Page ${this.page} of ${this.totalPages}</div>`
+              this.showCounts
+                ? html`<div class="page-count">Page ${this.page} of ${this.totalPages}</div>`
+                : nothing
             }
           </div>
 
