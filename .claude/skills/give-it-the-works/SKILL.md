@@ -14,7 +14,9 @@ Benji's role: he ratifies plans. Yours: everything else, done in the open, with 
 1. **Ticket before code.** No implementation starts until the ticket has reproduction, acceptance criteria, a definition of done, an audit, and a test plan — and Benji has ratified it.
 2. **No code comments.** See [The comment ban](#the-comment-ban). Prose lives in the README and in tickets. Nowhere else.
 3. **Tests before fix.** New tests must fail for the right reason before the fix exists. Record the red run in the Dev ticket.
-4. **Every shipped change is E2E-verified in a real browser** by you, via the chrome-devtools MCP, against the real local stack. Unit tests alone never close a ticket.
+4. **Every shipped change is E2E-verified twice:** by committed, automated E2E specs that cover its acceptance criteria and anyone can re-run, and by you in a real browser via the chrome-devtools MCP against the real local stack. Unit tests alone never close a ticket.
+9. **Tests own their state.** No test reads or writes development data. Automated suites run against an isolated test database that each test resets, so results never depend on order or on what someone clicked yesterday.
+10. **Foundations are tickets too.** Tooling, lint, test harnesses, and CI go through the same ticket process as bugs. There is no off-the-books prep work.
 5. **QA verdicts are pinned to a commit SHA.** If code changes after QA passes, QA re-verifies. No exceptions.
 6. **You own what you touch.** Code, tests, README. Misleading tests get fixed. Stale docs get fixed. Improvements get their own tickets — never smuggled into a fix.
 7. **Judgment stays with the lead.** Subagents do mechanical work and blind review. Root cause, acceptance criteria, adjudication of findings, and QA verdicts are yours.
@@ -88,6 +90,8 @@ tickets/
 1. Read the README, the spec (e.g. `openapi.yaml`), and every file in the area of concern. Note existing conventions: naming, error shapes, file layout, test style.
 2. **Get the local stack running end to end before anything else.** Database up, backend up, frontend up, browser connected via chrome-devtools MCP. If any step fails or is undocumented, that is a `TASK` ticket and it goes first — without a working local loop there is no trustworthy feedback.
 3. Establish the verification commands (build, typecheck, lint, unit tests, API smoke, DB query). Missing ones become `TASK` tickets.
+4. **Build the foundation before fixing bugs.** The baseline a project needs before bug work starts: a documented one-path setup with pinned toolchain versions; lint and format; an isolated test database; API integration tests against the real database; an automated browser E2E harness; CI running all of it on every push. Each missing piece is a `TASK` ticket, sequenced ahead of the `BUG` tickets, so every bug fix lands on rails that catch regressions.
+5. **The baseline suite should go red where the bugs are.** When a harness ticket closes, its smoke specs pass on the unfixed code; the bug tickets then add their own specs red-first. A harness that cannot fail has not been proven.
 
 ### Phase 1 — Discover and file (Support → Product → Architect → QA → PM)
 
@@ -106,7 +110,7 @@ Present the batch of Draft tickets to Benji: one line per ticket, plus every `[P
 ### Phase 3 — Implement (Dev hat), per ticket
 
 1. Set Dev to `In Dev`.
-2. Write the planned tests. Run them. Confirm they fail **for the reason the ticket names**, and paste the failing output into `dev.md`. A test that passes before the fix is not testing the bug.
+2. Write the planned tests at every layer the test plan names, including automated E2E specs for the acceptance criteria. Run them. Confirm they fail **for the reason the ticket names**, and paste the failing output into `dev.md`. A test that passes before the fix is not testing the bug.
 3. Implement the smallest change that meets the criteria and follows conventions.
 4. Run the full verification ladder. Paste results.
 5. Run the comment audit. Paste the result.
@@ -125,6 +129,7 @@ Launch in one message so they run concurrently:
 
 On the real local stack, at a recorded commit SHA:
 
+0. **Automated E2E suite:** run the full committed suite, not only this ticket's specs, and paste the summary. Review the ticket's new specs for honesty: do they assert what the user sees, and would they fail if the bug returned?
 1. **Browser E2E via chrome-devtools MCP:** drive the UI through every acceptance criterion. Capture the accessibility snapshot or screenshot (`take_snapshot`, `take_screenshot` to `tickets/<id>/evidence/`), the relevant network requests and responses (`list_network_requests`, `get_network_request`), and the console (`list_console_messages` — must be clean of new errors).
 2. **API:** hit the endpoints directly for each criterion, including error cases. Paste status codes and bodies.
 3. **DB state:** query the tables affected and paste rows that prove the result (saved, not duplicated, correct ids, etc.).
@@ -155,7 +160,10 @@ Run every rung that exists; a rung that should exist but doesn't is a `TASK` tic
 | Comment audit | No new comments or opt-outs | see below |
 | Blind review ×2+ | Independent correctness read | Phase 4 |
 | Red team | Adversarial inputs fail safely | Phase 4 |
-| Browser E2E | The user sees the right thing | chrome-devtools MCP, Phase 5 |
+| Integration tests | API and DB behave together | API tests against the isolated test database |
+| Automated E2E | User flows work, re-runnable by anyone | committed browser E2E suite against the isolated stack |
+| Browser E2E (agent) | The user sees the right thing | chrome-devtools MCP, Phase 5 |
+| CI | All of the above holds on a clean machine | CI run green on the pushed commit |
 | Regression sweep | Nothing earlier broke | Phase 7 |
 
 **Comment audit** (run against the ticket's base commit; review every hit by hand — the grep is a net, not a verdict, and it deliberately over-matches: URLs such as `http://` will hit and are fine):
@@ -195,6 +203,7 @@ Never delegate: reproduction verdicts, root cause, acceptance criteria, scope de
 - Any behavior change not covered by the spec or a ratified decision.
 - Scope additions beyond ratified tickets.
 - Destructive data operations (dropping or resetting the database, backfills on real data).
+- Installing or upgrading software on the host machine (container runtimes, databases, global tools). Project-local dependencies added by a ratified ticket are fine.
 
 Everything else — reversible, in scope, following from a ratified ticket — do it, then report with evidence.
 
