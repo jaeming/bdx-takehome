@@ -19,7 +19,12 @@ export function createPool(connectionString = process.env.DATABASE_URL): pg.Pool
     throw new Error("DATABASE_URL is required.");
   }
 
-  const pool = new Pool({ connectionString, connectionTimeoutMillis: 2_000 });
+  const pool = new Pool({
+    connectionString,
+    connectionTimeoutMillis: 2_000,
+    query_timeout: 3_000,
+    statement_timeout: 3_000,
+  });
   pool.on("error", (error) => {
     console.error("Postgres connection error (the pool will reconnect):", error);
   });
