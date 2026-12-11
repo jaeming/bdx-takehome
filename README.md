@@ -66,12 +66,13 @@ npm run dev
 
 The backend reads `apps/backend/.env` (copied from `.env.example`). Everything is local-only by default.
 
-| Variable       | Default                                       | Meaning                                                                                                                                              |
-| -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL` | required                                      | Postgres connection string                                                                                                                           |
-| `PORT`         | `3001`                                        | API port (integer 1–65535; anything else fails at startup)                                                                                           |
-| `HOST`         | `localhost`                                   | Interface the API binds to: loopback only (`127.0.0.1` and `::1`). Set `0.0.0.0` only if you deliberately want the API reachable from other machines |
-| `CORS_ORIGIN`  | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated origins allowed to call the API from a browser. Any other website gets no CORS grant                                                 |
+| Variable        | Default                                       | Meaning                                                                                                                                                                                                                                      |
+| --------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`  | required                                      | Postgres connection string                                                                                                                                                                                                                   |
+| `PORT`          | `3001`                                        | API port (integer 1–65535; anything else fails at startup)                                                                                                                                                                                   |
+| `API_HOST`      | `localhost`                                   | Interface the API binds to. The default binds loopback only (`127.0.0.1` and `::1`). A blank value fails at startup rather than binding every interface. Named `API_HOST`, not `HOST`, because some shells export `HOST` as the machine name |
+| `CORS_ORIGIN`   | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated origins allowed to call the API from a browser. Each entry must be an exact origin (scheme, host, optional port; no path, no trailing slash); `*` and `null` are rejected at startup                                         |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]`                   | Host names the API answers to. Requests addressed to any other `Host` get 403, which blocks DNS-rebinding attacks that would otherwise reach a loopback API from a malicious web page                                                        |
 
 Postgres is published on `127.0.0.1:55432` only, so it is not reachable from the network despite its development password.
 

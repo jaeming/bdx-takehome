@@ -1,18 +1,9 @@
 import "dotenv/config";
 import { loadConfig } from "./config.js";
-import { createPool, initializeDatabase, PostgresPalindromeRepository } from "./db.js";
-import { createApp } from "./server.js";
+import { startServer } from "./start.js";
 
 const config = loadConfig(process.env);
-const pool = createPool(config.databaseUrl);
-
-await initializeDatabase(pool);
-
-const app = createApp(new PostgresPalindromeRepository(pool), {
-  allowedOrigins: config.allowedOrigins,
-});
-
-await app.listen({ port: config.port, host: config.host });
+const server = await startServer(config);
 console.log(`Palindrome API listening on http://${config.host}:${config.port}`);
 
 process.on("SIGINT", () => {
@@ -24,7 +15,6 @@ process.on("SIGTERM", () => {
 });
 
 async function shutdown(): Promise<void> {
-  await app.close();
-  await pool.end();
+  await server.close();
   process.exit(0);
 }

@@ -15,6 +15,7 @@ beforeAll(async () => {
   pool = createPool(testDatabaseUrl());
   app = createApp(new PostgresPalindromeRepository(pool), {
     allowedOrigins: ["http://localhost:3000"],
+    allowedHosts: ["localhost"],
   });
   await app.ready();
 });

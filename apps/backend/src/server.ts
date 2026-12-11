@@ -11,11 +11,21 @@ interface PaginationQuery {
 
 export interface AppOptions {
   allowedOrigins: readonly string[];
+  allowedHosts: readonly string[];
 }
 
 export function createApp(repository: PalindromeRepository, options: AppOptions): FastifyInstance {
   const app = Fastify({
     logger: false,
+  });
+
+  const allowedHosts = new Set(options.allowedHosts.map((host) => host.toLowerCase()));
+  app.addHook("onRequest", (request, reply, done) => {
+    if (!allowedHosts.has(request.hostname.toLowerCase())) {
+      void reply.code(403).send({ error: "Host not allowed." });
+      return;
+    }
+    done();
   });
 
   void app.register(fastifyCors, {
