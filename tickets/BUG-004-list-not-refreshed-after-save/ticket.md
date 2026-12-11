@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [BUG-004-DEV](dev.md) · [BUG-004-QA](qa.md) |
 | Related | Masked in the UI by BUG-001 (no save ever succeeds). Audit finding #5. |
@@ -41,11 +41,11 @@ API: total 10                     page 1 ["civic","😀a😀","été","!a!","!!!
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
