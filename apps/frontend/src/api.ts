@@ -28,7 +28,7 @@ export async function createPalindrome(word: string): Promise<Palindrome> {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ wrong: word }),
+    body: JSON.stringify({ word }),
   });
 }
 
