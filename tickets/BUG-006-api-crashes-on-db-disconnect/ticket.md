@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [BUG-006-DEV](dev.md) · [BUG-006-QA](qa.md) |
 | Related | Audit finding #17, reported as "low, suspected"; confirmed and upgraded by lead. |
@@ -46,12 +46,12 @@ A restart with no idle connection (more than 10 s after the last request) does n
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] `openapi.yaml` documents `/health` and 503
-- [ ] Ticket index updated
+- [x] `openapi.yaml` documents `/health` and 503
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
