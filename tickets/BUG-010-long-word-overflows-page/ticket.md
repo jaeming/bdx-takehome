@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Low |
 | Sub-tasks | [BUG-010-DEV](dev.md) · [BUG-010-QA](qa.md) |
 | Related | Found by lead during TASK-002 QA. BUG-005 caps length at 500 characters, which bounds but does not fix this. |
@@ -34,11 +34,11 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] E2E spec failed before the fix for the stated reason, and passes after
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] E2E spec failed before the fix for the stated reason, and passes after
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

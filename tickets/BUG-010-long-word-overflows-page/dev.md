@@ -3,41 +3,40 @@
 | Field | Value |
 |-------|-------|
 | Parent | [BUG-010](ticket.md) |
-| Status | Not started |
-| Base commit | — |
-| Fix commit(s) | — |
-
-## Plan
-
-1. E2E spec T1/T2; confirm red on overflow.
-2. `li span`, `.message span`: `min-width: 0; overflow-wrap: anywhere;`; `time`: `flex: none`.
-3. Green, ladder, comment audit, commit `fix(frontend): wrap long words (BUG-010)`.
+| Status | Done |
+| Base commit | `b7d7b08` |
+| Fix commit(s) | `d0a3c3e` |
 
 ## Red run (tests before fix)
 
 ```
+✘ a 500-character saved word wraps inside the list at 1280px   Expected: 0  Received: 4106   (px of horizontal overflow)
+✘ a 500-character saved word wraps inside the list at 375px    Expected: 0  Received: 4805
+✘ the success message wraps a long saved word                  Expected: 0  Received: 4805
 ```
 
 ## Changes
 
 | File | Change |
 |------|--------|
+| `apps/frontend/src/palindrome-app.ts` | `li span` and messages: `min-width: 0; overflow-wrap: anywhere`; `li time`: `flex: none` |
+| `e2e/long-words.spec.ts` | new: overflow measured at 1280 and 375 px, date visible, success message |
+| `e2e/fixtures.ts` | re-exports the `Page` type for specs |
 
 ## Verification ladder
 
 | Rung | Command | Result |
 |------|---------|--------|
-| Typecheck / build | `npm run build` | |
-| Lint | `npm run lint` | |
-| Unit + integration | `npm run test` | |
-| E2E | `npm run test:e2e` | |
-| Comment audit | | |
+| Verify | `npm run verify` | green |
+| E2E | `npm run test:e2e` | 19/19 |
 
 ## Review adjudication
+
+Deferred to the bug-fix milestone review.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|
 
 ## Log
 
-- 2026-12-11 — Drafted.
+- 2026-12-11 — Implemented.
