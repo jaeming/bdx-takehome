@@ -4,35 +4,39 @@
 |-------|-------|
 | Parent | [BUG-005](ticket.md) |
 | Depends on | [BUG-005-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
+| Status | Pass |
+| Verified at SHA | `3032a33` |
 
-## Script
+## Results: the ticket's Report table, replayed against the live dev API
 
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC1–AC3 | Replay every row of the ticket's Report table with `curl` | 400 `{ error }`, accurate messages |
-| 2 | AC1 | `grep` backend log for unhandled errors during step 1 | none |
-| 3 | AC4 | Malformed JSON, `text/plain`, 2 MB body | `{ error }` shape |
-| 4 | AC5 | Read `openapi.yaml` | limits and GET 400 documented |
-| 5 | — | chrome-devtools: save a valid palindrome, then a 501-char paste | 201; then the 400 message shown in the UI |
-| 6 | — | Console | only the expected 400 network entry |
+| Request | Before | After |
+|---------|--------|-------|
+| 6,000-char incompressible palindrome | 500 (btree row size) | 400 "Word must be at most 500 characters." |
+| `{"word":"x\u0000x"}` | 500 | 400 "Word must not contain control characters." |
+| `{"word":"\ud83dk7k\ud83d"}` | 201, stored as `�k7k�` | 400 "Word must be valid Unicode text." |
+| `{"word":12321}` | 400 "Word must not be empty." | 400 "Word must be a string." |
+| body `nope` | 400, Fastify's shape | 400 "Request body must be valid JSON." |
+| `text/plain` body | 400 | 415 "Content-Type must be application/json." |
+| 20 KB body | (no limit below 1 MB) | 413 "Request body is too large." |
+| `?page=99999999999999999999` | 500 | 400 "page must be an integer from 1 to 1000000." |
+| `?page=2abc` / `?page=1.9` / `?page=0` | 200, rewritten | 400, same message |
+| `?pageSize=1e2` / `?pageSize=51` | 200, rewritten | 400 "pageSize must be an integer from 1 to 50." |
+| `?page=01` | 200 | 200 (leading zeros are digits) |
+| `GET /nope` | Fastify's shape | 404 "Not found." |
 
-## Results
+Backend log during the replay: zero errors or unhandled exceptions.
 
 | Step | Observed | Evidence |
 |------|----------|----------|
-
-### API
-
-```
-```
+| Browser | pasted a 501-character palindrome, Save → alert "Word must be at most 500 characters."; console: only the expected 400 | [`evidence/ui-501-chars-refused.png`](evidence/ui-501-chars-refused.png) |
+| Contract | `openapi.yaml` documents the limits, GET 400, POST 413/415 | file |
 
 ## Verdict
 
-Pending.
+**Pass** at `3032a33`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `3032a33` | Initial | Pass |

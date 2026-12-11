@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [BUG-005-DEV](dev.md) · [BUG-005-QA](qa.md) |
 | Related | Audit findings #7, #8 (lone surrogates), #14, #15, #18. Depends on TASK-002 (patched Fastify fixes schema-validation bypass advisories). |
@@ -42,17 +42,17 @@
 **Decisions:**
 - `[PROPOSED]` **Reject invalid pagination with 400** instead of clamping. *Recommendation:* yes. openapi already declares the bounds, so 400 enforces the contract as written; silent clamping hides client bugs. This adds a 400 response to `GET /palindromes`, a contract change, documented in AC5. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 - `[PROPOSED]` **Maximum word length 500 characters**, and the normalized form is also checked against the same limit, since NFKD can expand some characters many times over. *Recommendation:* yes: 500 is generous for any real phrase and keeps the index key far below Postgres's 2,704-byte limit. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
-- `[PROPOSED]` **Use Fastify route schemas** (JSON Schema mirroring `openapi.yaml`) plus a `setErrorHandler` that maps validation errors to `{ error }`, rather than extending the hand-written checks. *Recommendation:* yes, it is Fastify's built-in boundary, and the spec and the code then say the same thing in the same language. Semantic checks (well-formed Unicode, palindrome, normalized length) stay in the service. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
+- *(Amended 2026-12-11 during Dev: explicit validation instead; Fastify's schema validator coerces `12321` to `"12321"` by default. Evidence in [dev.md](dev.md).)* `[PROPOSED]` **Use Fastify route schemas** (JSON Schema mirroring `openapi.yaml`) plus a `setErrorHandler` that maps validation errors to `{ error }`, rather than extending the hand-written checks. *Recommendation:* yes, it is Fastify's built-in boundary, and the spec and the code then say the same thing in the same language. Semantic checks (well-formed Unicode, palindrome, normalized length) stay in the service. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
+- [x] All acceptance criteria verified on the real local stack at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
 - [ ] Red team specifically targets the boundary
-- [ ] Verification ladder green; comment audit clean
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews adjudicated
-- [ ] `openapi.yaml` and README updated
-- [ ] Ticket index updated
+- [x] `openapi.yaml` and README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
