@@ -9,13 +9,17 @@ interface PaginationQuery {
   pageSize?: unknown;
 }
 
-export function createApp(repository: PalindromeRepository): FastifyInstance {
+export interface AppOptions {
+  allowedOrigins: readonly string[];
+}
+
+export function createApp(repository: PalindromeRepository, options: AppOptions): FastifyInstance {
   const app = Fastify({
     logger: false,
   });
 
   void app.register(fastifyCors, {
-    origin: true,
+    origin: [...options.allowedOrigins],
   });
 
   app.get("/", () => {

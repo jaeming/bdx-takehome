@@ -13,7 +13,9 @@ let app: FastifyInstance;
 
 beforeAll(async () => {
   pool = createPool(testDatabaseUrl());
-  app = createApp(new PostgresPalindromeRepository(pool));
+  app = createApp(new PostgresPalindromeRepository(pool), {
+    allowedOrigins: ["http://localhost:3000"],
+  });
   await app.ready();
 });
 

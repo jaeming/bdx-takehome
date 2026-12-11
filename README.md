@@ -60,6 +60,19 @@ npm run dev
 
 `npm install` installs no package install scripts: `esbuild` and `fsevents` are denied in `allowScripts` because both work from their prebuilt platform packages.
 
+### Configuration
+
+The backend reads `apps/backend/.env` (copied from `.env.example`). Everything is local-only by default.
+
+| Variable       | Default                                       | Meaning                                                                                                                                              |
+| -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` | required                                      | Postgres connection string                                                                                                                           |
+| `PORT`         | `3001`                                        | API port (integer 1–65535; anything else fails at startup)                                                                                           |
+| `HOST`         | `localhost`                                   | Interface the API binds to: loopback only (`127.0.0.1` and `::1`). Set `0.0.0.0` only if you deliberately want the API reachable from other machines |
+| `CORS_ORIGIN`  | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated origins allowed to call the API from a browser. Any other website gets no CORS grant                                                 |
+
+Postgres is published on `127.0.0.1:55432` only, so it is not reachable from the network despite its development password.
+
 ### Database commands
 
 | Command            | Effect                                                         |
