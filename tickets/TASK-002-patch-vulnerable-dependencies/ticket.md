@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security / DevEx) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [TASK-002-DEV](dev.md) · [TASK-002-QA](qa.md) |
 | Related | Audit finding #21. Must land before BUG-005, which relies on Fastify schema validation. |
@@ -39,11 +39,11 @@ Separately, `uuid` is a production dependency of the backend but is imported onl
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated if commands changed
-- [ ] Ticket index updated
+- [x] README updated if commands changed
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

@@ -4,12 +4,12 @@
 |-------|-------|
 | Parent | [TASK-002](ticket.md) |
 | Depends on | [TASK-002-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
+| Status | Pass |
+| Verified at SHA | `ffbd0e1` |
 
 ## Stack under test
 
-`rm -rf node_modules && npm ci`, then the standard local stack.
+`rm -rf node_modules apps/*/node_modules && npm ci` at `ffbd0e1`, Node 22.24.0, npm 11.21.3.
 
 ## Script
 
@@ -22,21 +22,19 @@
 
 ## Results
 
-### Browser E2E (chrome-devtools MCP)
-
 | Step | Observed | Evidence |
 |------|----------|----------|
-
-### API
-
-```
-```
+| 1 | `found 0 vulnerabilities` after clean `npm ci` | shell |
+| 2 | backend production tree has no `uuid` | shell |
+| 3 | build green; tests 2 + 5 passed | shell |
+| 4 | list rendered 18 rows / 4 pages; console: Lit dev-mode warning only; API battery identical to baseline | dev.md ladder |
 
 ## Verdict
 
-Pending.
+**Pass** at `ffbd0e1`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `ffbd0e1` | Initial | Pass |
