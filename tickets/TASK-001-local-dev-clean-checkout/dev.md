@@ -10,7 +10,7 @@
 ## Plan
 
 1. `db:up` → `docker compose up -d --wait` so it returns only once the existing healthcheck passes.
-2. Add `.nvmrc` (Node 22 LTS) and `engines.node` in the root `package.json`, matched to Vite 8 and Vitest 4 requirements.
+2. Add `.nvmrc` (Node 22 LTS) and `engines.node` in the root `package.json`, matched to Vite 8 and Vitest 4 requirements. Determine which npm wrote the lockfile (the one that emits `libc`), pin it via `packageManager` and `engines.npm`, and document `corepack` or `npm i -g npm@<version>` in the README.
 3. Add an inline SVG favicon in `apps/frontend/index.html` so page loads produce no 404.
 4. Rewrite README "Getting started": prerequisites first (Node version, Docker-compatible runtime with Colima and Docker Desktop as options), then the steps, with what success looks like after each.
 
