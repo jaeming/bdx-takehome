@@ -31,7 +31,7 @@ Docker maps Postgres to host port `55432` to avoid clashing with a locally insta
 
 ### Prerequisites
 
-- **Node 22.12 or newer and npm 11.21.3.** The repo pins Node in `.nvmrc` and npm in `packageManager`, and `.npmrc` sets `engine-strict`, so `npm install` refuses to run on a mismatched toolchain instead of silently rewriting `package-lock.json`. With nvm:
+- **Node 22 (22.12 or newer within 22) and npm 11.21.3.** The repo pins Node in `.nvmrc` and npm in `packageManager`, and `.npmrc` sets `engine-strict`, so `npm install` refuses to run on a mismatched toolchain instead of silently rewriting `package-lock.json`. With nvm:
 
   ```sh
   nvm install && nvm use
