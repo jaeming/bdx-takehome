@@ -184,3 +184,125 @@ describe("initializeDatabase", () => {
     expect(rows.rows.map((row) => row.word)).toEqual(["Kayak", "Racecar"]);
   });
 });
+
+function longPalindrome(length: number): string {
+  const half = Array.from({ length: Math.floor(length / 2) }, (_, i) =>
+    String.fromCharCode(97 + ((i * 7) % 26)),
+  ).join("");
+  const middle = length % 2 === 1 ? "z" : "";
+  return half + middle + [...half].reverse().join("");
+}
+
+describe("API boundary: request bodies", () => {
+  it.each([
+    { name: "a number", body: { word: 12321 }, error: "Word must be a string." },
+    { name: "a boolean", body: { word: true }, error: "Word must be a string." },
+    { name: "null", body: { word: null }, error: "Word must be a string." },
+    { name: "an array", body: { word: ["level"] }, error: "Word must be a string." },
+    {
+      name: "a 501-character word",
+      body: { word: longPalindrome(501) },
+      error: "Word must be at most 500 characters.",
+    },
+    {
+      name: "a word with a NUL byte",
+      body: { word: "x\u0000x" },
+      error: "Word must not contain control characters.",
+    },
+    {
+      name: "a word with a tab",
+      body: { word: "a\tb\ta" },
+      error: "Word must not contain control characters.",
+    },
+    {
+      name: "a word with lone surrogates",
+      body: { word: "\ud83dk7k\ud83d" },
+      error: "Word must be valid Unicode text.",
+    },
+    {
+      name: "a word that grows past 500 characters when normalized",
+      body: { word: "ﷺ".repeat(40) },
+      error: "Word must be at most 500 characters once normalized.",
+    },
+  ])("rejects $name with an accurate 400 and saves nothing", async ({ body, error }) => {
+    const response = await save(body);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error });
+    expect(await rowCount()).toBe(0);
+  });
+
+  it("accepts a 500-character palindrome", async () => {
+    const response = await save({ word: longPalindrome(500) });
+
+    expect(response.statusCode).toBe(201);
+  });
+
+  it("rejects malformed JSON with the error shape", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "application/json" },
+      payload: "nope",
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Request body must be valid JSON." });
+  });
+
+  it("rejects a non-JSON content type with 415 and the error shape", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "text/plain" },
+      payload: "level",
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toEqual({ error: "Content-Type must be application/json." });
+  });
+
+  it("rejects an oversized body with 413 and the error shape", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "application/json" },
+      payload: JSON.stringify({ word: "a".repeat(20_000) }),
+    });
+
+    expect(response.statusCode).toBe(413);
+    expect(response.json()).toEqual({ error: "Request body is too large." });
+  });
+
+  it("answers unknown routes with 404 and the error shape", async () => {
+    const response = await app.inject({ method: "GET", url: "/nope" });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toEqual({ error: "Not found." });
+  });
+});
+
+describe("API boundary: pagination", () => {
+  it.each(["0", "-1", "1.5", "2abc", "abc", "", "1e2", "99999999999999999999", "1000001"])(
+    "rejects page=%j with 400",
+    async (value) => {
+      const response = await list(`?page=${encodeURIComponent(value)}`);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({ error: "page must be an integer from 1 to 1000000." });
+    },
+  );
+
+  it.each(["0", "51", "1e2", "abc", "5.5"])("rejects pageSize=%j with 400", async (value) => {
+    const response = await list(`?pageSize=${encodeURIComponent(value)}`);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "pageSize must be an integer from 1 to 50." });
+  });
+
+  it("accepts the documented bounds and leading zeros", async () => {
+    for (const query of ["?page=1000000", "?pageSize=50", "?page=01&pageSize=1"]) {
+      expect((await list(query)).statusCode).toBe(200);
+    }
+  });
+});

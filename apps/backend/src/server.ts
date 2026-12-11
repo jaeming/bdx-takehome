@@ -1,6 +1,6 @@
 import fastifyCors from "@fastify/cors";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
-import { getErrorResponse } from "./errors.js";
+import { fromFrameworkError, getErrorResponse } from "./errors.js";
 import type { PalindromeRepository } from "./palindromes.js";
 import { createPalindrome, listPalindromes } from "./palindromes.js";
 
@@ -17,7 +17,12 @@ export interface AppOptions {
 export function createApp(repository: PalindromeRepository, options: AppOptions): FastifyInstance {
   const app = Fastify({
     logger: false,
+    bodyLimit: 16 * 1024,
   });
+
+  app.removeContentTypeParser("text/plain");
+  app.setErrorHandler((error, _request, reply) => sendError(reply, fromFrameworkError(error)));
+  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: "Not found." }));
 
   const allowedHosts = new Set(options.allowedHosts.map((host) => host.toLowerCase()));
   app.addHook("onRequest", (request, reply, done) => {

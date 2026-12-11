@@ -13,15 +13,16 @@ paths:
       parameters:
         - name: page
           in: query
-          description: One-based page number.
+          description: One-based page number, written as decimal digits only.
           required: false
           schema:
             type: integer
             minimum: 1
+            maximum: 1000000
             default: 1
         - name: pageSize
           in: query
-          description: Number of items per page.
+          description: Number of items per page, written as decimal digits only.
           required: false
           schema:
             type: integer
@@ -35,6 +36,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PalindromePage"
+        "400":
+          description: "`page` or `pageSize` is not an integer within its bounds. Values are never clamped or rounded."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       summary: Save a palindrome
       operationId: createPalindrome
@@ -52,13 +59,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/Palindrome"
         "400":
-          description: The submitted value is empty or is not a palindrome.
+          description: >-
+            The body is not valid JSON or has no `word`; `word` is not a string, is empty or
+            whitespace, is not well-formed Unicode, contains control characters, is longer than
+            500 characters (before or after normalization), has no letters or digits, or is not a
+            palindrome. The `error` message says which.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
           description: The palindrome has already been saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: The request body is larger than 16 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "415":
+          description: The request body is not `application/json`.
           content:
             application/json:
               schema:
@@ -73,7 +96,9 @@ components:
         word:
           type: string
           minLength: 1
-          example: level
+          maxLength: 500
+          description: Any text; letters and digits must read the same in both directions, ignoring case, whitespace, accents, and special characters.
+          example: A man, a plan, a canal, Panama
     Palindrome:
       type: object
       required:

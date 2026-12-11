@@ -120,8 +120,11 @@ Request body:
 Responses:
 
 - `201`: palindrome saved
-- `400`: submitted value is empty or is not a palindrome
-- `409`: palindrome has already been saved
+- `400`: the body or `word` is invalid (not a string, empty, not well-formed Unicode, contains control characters, longer than 500 characters, no letters or digits) or `word` is not a palindrome; `error` says which
+- `409`: palindrome has already been saved (by [the palindrome rule](#the-palindrome-rule))
+- `413`: body larger than 16 KiB; `415`: body is not JSON
+
+`GET /palindromes` answers `400` when `page` (1–1,000,000) or `pageSize` (1–50) is not written as an integer in range; values are never silently clamped. Every error response, including unknown routes (`404`), is `{ "error": "<message>" }`.
 
 See `openapi.yaml` for the full contract.
 
