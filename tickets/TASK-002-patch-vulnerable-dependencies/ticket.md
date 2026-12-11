@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security / DevEx) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [TASK-002-DEV](dev.md) · [TASK-002-QA](qa.md) |
 | Related | Audit finding #21. Must land before BUG-005, which relies on Fastify schema validation. |
@@ -71,3 +71,4 @@ Separately, `uuid` is a production dependency of the backend but is imported onl
 ## Log
 
 - 2026-12-11 — Drafted from Phase 0 intake.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

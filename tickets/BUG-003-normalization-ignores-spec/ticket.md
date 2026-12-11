@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [BUG-003-DEV](dev.md) · [BUG-003-QA](qa.md) |
 | Related | Audit findings #3, #4, #8 (backend half). Defines the rule BUG-002 implements on the frontend. |
@@ -51,9 +51,9 @@
 **Out of scope:** length and control-character limits (BUG-005).
 
 **Decisions:**
-- `[PROPOSED]` **Normalization rule:** Unicode NFKD, remove combining marks (`\p{M}`), lowercase, keep only letters and digits (`\p{L}\p{N}`). This makes the rule **accent-insensitive**: `é` matches `e`. *Recommendation:* yes. Real palindromes in accented languages depend on it ("Dábale arroz a la zorra el abad", "Ésope reste ici et se repose"), and it removes the NFC/NFD inconsistency by construction. Trade-off: scripts where combining marks carry meaning (e.g. Devanagari vowel signs) are compared on base letters only. Emoji and symbols count as special characters and are ignored. → *Ratified:* (pending)
-- `[PROPOSED]` **One rule, two runtimes:** the rule lives as a small function in each app, and both test suites run the same `spec/palindrome-cases.json` vectors. *Recommendation:* yes over a shared workspace package. The backend's production build is `tsc` to `dist` run by Node, so a shared TypeScript package needs its own build step and wiring for about ten lines of code; shared vectors give the same guarantee for the cases that matter at a fraction of the cost. → *Ratified:* (pending)
-- `[PROPOSED]` **Legacy data:** a versioned migration (a minimal `schema_migrations` table) recomputes `normalized_word` for every row in one transaction. Where rows now collide, the oldest is kept and newer duplicates are deleted. Rows that normalize to empty (`!!!`, `?!?`) are deleted. Counts are logged. *Recommendation:* yes. Without it, any database created before the fix keeps `a b a` and `aba` as distinct identities forever. This deletes data, so it needs your ratification; it also cleans the junk rows intake created in the dev database. → *Ratified:* (pending)
+- `[PROPOSED]` **Normalization rule:** Unicode NFKD, remove combining marks (`\p{M}`), lowercase, keep only letters and digits (`\p{L}\p{N}`). This makes the rule **accent-insensitive**: `é` matches `e`. *Recommendation:* yes. Real palindromes in accented languages depend on it ("Dábale arroz a la zorra el abad", "Ésope reste ici et se repose"), and it removes the NFC/NFD inconsistency by construction. Trade-off: scripts where combining marks carry meaning (e.g. Devanagari vowel signs) are compared on base letters only. Emoji and symbols count as special characters and are ignored. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
+- `[PROPOSED]` **One rule, two runtimes:** the rule lives as a small function in each app, and both test suites run the same `spec/palindrome-cases.json` vectors. *Recommendation:* yes over a shared workspace package. The backend's production build is `tsc` to `dist` run by Node, so a shared TypeScript package needs its own build step and wiring for about ten lines of code; shared vectors give the same guarantee for the cases that matter at a fraction of the cost. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
+- `[PROPOSED]` **Legacy data:** a versioned migration (a minimal `schema_migrations` table) recomputes `normalized_word` for every row in one transaction. Where rows now collide, the oldest is kept and newer duplicates are deleted. Rows that normalize to empty (`!!!`, `?!?`) are deleted. Counts are logged. *Recommendation:* yes. Without it, any database created before the fix keeps `a b a` and `aba` as distinct identities forever. This deletes data, so it needs your ratification; it also cleans the junk rows intake created in the dev database. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -94,3 +94,4 @@
 ## Log
 
 - 2026-12-11 — Drafted from intake; blind audit independently found the same defects plus the NFC/NFD case.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

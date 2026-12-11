@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [BUG-007-DEV](dev.md) · [BUG-007-QA](qa.md) |
 | Related | Audit findings #8 (frontend half), #9, #10. |
@@ -49,7 +49,7 @@ pasted "a😀a" → boxes ["a","\ud83d","\ude00","a"]
 **Out of scope:** cursor positioning within the boxes beyond what the native field provides.
 
 **Decisions:**
-- `[PROPOSED]` **Rebuild the control on a real `<input>`** that is visually hidden but focusable and labeled, with the boxes rendered from its value split by `Intl.Segmenter`. Keystroke handling is deleted rather than patched. *Recommendation:* yes. Patching `keydown` cannot fix IME or mobile at all, and every patch adds another special case; a native input gets all of them right by construction. It is the largest frontend change in this batch, so it is sequenced after the critical and high bugs and can be cut without blocking them. → *Ratified:* (pending)
+- `[PROPOSED]` **Rebuild the control on a real `<input>`** that is visually hidden but focusable and labeled, with the boxes rendered from its value split by `Intl.Segmenter`. Keystroke handling is deleted rather than patched. *Recommendation:* yes. Patching `keydown` cannot fix IME or mobile at all, and every patch adds another special case; a native input gets all of them right by construction. It is the largest frontend change in this batch, so it is sequenced after the critical and high bugs and can be cut without blocking them. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -91,3 +91,4 @@ pasted "a😀a" → boxes ["a","\ud83d","\ude00","a"]
 ## Log
 
 - 2026-12-11 — Drafted from intake; blind audit added IME, Option/AltGr, and screen-reader cases.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

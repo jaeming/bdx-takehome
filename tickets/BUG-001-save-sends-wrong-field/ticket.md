@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Critical |
 | Sub-tasks | [BUG-001-DEV](dev.md) · [BUG-001-QA](qa.md) |
 | Related | Audit finding #1, #6 (frontend half). Unmasks BUG-004. |
@@ -74,3 +74,4 @@ POST /palindromes {"word":"level"}   →  201 {"id":"01a266b1-dca3-7ac1-…","wo
 ## Log
 
 - 2026-12-11 — Drafted from intake; confirmed independently by blind audit.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

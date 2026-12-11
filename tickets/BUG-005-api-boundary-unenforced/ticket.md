@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [BUG-005-DEV](dev.md) · [BUG-005-QA](qa.md) |
 | Related | Audit findings #7, #8 (lone surrogates), #14, #15, #18. Depends on TASK-002 (patched Fastify fixes schema-validation bypass advisories). |
@@ -40,9 +40,9 @@
 **Out of scope:** the normalization rule itself (BUG-003).
 
 **Decisions:**
-- `[PROPOSED]` **Reject invalid pagination with 400** instead of clamping. *Recommendation:* yes. openapi already declares the bounds, so 400 enforces the contract as written; silent clamping hides client bugs. This adds a 400 response to `GET /palindromes`, a contract change, documented in AC5. → *Ratified:* (pending)
-- `[PROPOSED]` **Maximum word length 500 characters**, and the normalized form is also checked against the same limit, since NFKD can expand some characters many times over. *Recommendation:* yes: 500 is generous for any real phrase and keeps the index key far below Postgres's 2,704-byte limit. → *Ratified:* (pending)
-- `[PROPOSED]` **Use Fastify route schemas** (JSON Schema mirroring `openapi.yaml`) plus a `setErrorHandler` that maps validation errors to `{ error }`, rather than extending the hand-written checks. *Recommendation:* yes, it is Fastify's built-in boundary, and the spec and the code then say the same thing in the same language. Semantic checks (well-formed Unicode, palindrome, normalized length) stay in the service. → *Ratified:* (pending)
+- `[PROPOSED]` **Reject invalid pagination with 400** instead of clamping. *Recommendation:* yes. openapi already declares the bounds, so 400 enforces the contract as written; silent clamping hides client bugs. This adds a 400 response to `GET /palindromes`, a contract change, documented in AC5. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
+- `[PROPOSED]` **Maximum word length 500 characters**, and the normalized form is also checked against the same limit, since NFKD can expand some characters many times over. *Recommendation:* yes: 500 is generous for any real phrase and keeps the index key far below Postgres's 2,704-byte limit. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
+- `[PROPOSED]` **Use Fastify route schemas** (JSON Schema mirroring `openapi.yaml`) plus a `setErrorHandler` that maps validation errors to `{ error }`, rather than extending the hand-written checks. *Recommendation:* yes, it is Fastify's built-in boundary, and the spec and the code then say the same thing in the same language. Semantic checks (well-formed Unicode, palindrome, normalized length) stay in the service. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -82,3 +82,4 @@
 ## Log
 
 - 2026-12-11 — Drafted. Long-input 500 reproduced by lead only with incompressible input (a repetitive 3,000-char input succeeds because Postgres compresses the key). Merged the planned separate "loose contract" ticket here: same root cause.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

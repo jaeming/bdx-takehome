@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [TASK-001-DEV](dev.md) · [TASK-001-QA](qa.md) |
 | Related | Blocks every other ticket. Audit findings #13, #22. |
@@ -75,3 +75,4 @@
 
 - 2026-12-11 — Drafted from Phase 0 intake.
 - 2026-12-11 — Added the npm pin after the lockfile rewrite was caught post-commit.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [BUG-004-DEV](dev.md) · [BUG-004-QA](qa.md) |
 | Related | Masked in the UI by BUG-001 (no save ever succeeds). Audit finding #5. |
@@ -37,7 +37,7 @@ API: total 10                     page 1 ["civic","😀a😀","été","!a!","!!!
 **Out of scope:** optimistic updates.
 
 **Decisions:**
-- `[PROPOSED]` After saving, jump to page 1 rather than staying on the current page. *Recommendation:* yes. The list is newest-first, so page 1 is the only page guaranteed to show the item the user just saved; staying on page 3 would satisfy "refresh" but not "show it". → *Ratified:* (pending)
+- `[PROPOSED]` After saving, jump to page 1 rather than staying on the current page. *Recommendation:* yes. The list is newest-first, so page 1 is the only page guaranteed to show the item the user just saved; staying on page 3 would satisfy "refresh" but not "show it". → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -73,3 +73,4 @@ API: total 10                     page 1 ["civic","😀a😀","été","!a!","!!!
 ## Log
 
 - 2026-12-11 — Drafted from intake.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

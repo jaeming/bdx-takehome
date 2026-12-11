@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test honesty / DevEx) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [TASK-004-DEV](dev.md) · [TASK-004-QA](qa.md) |
 | Related | Audit finding #6 (backend half). Test DB design ratified 2026-12-11: second database `palindrome_test` in the same container. |
@@ -78,3 +78,4 @@
 ## Log
 
 - 2026-12-11 — Drafted.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Critical |
 | Sub-tasks | [BUG-002-DEV](dev.md) · [BUG-002-QA](qa.md) |
 | Related | README candidate task 4–5. Shares the normalization rule with BUG-003. Audit finding #2. |
@@ -72,3 +72,4 @@
 ## Log
 
 - 2026-12-11 — Drafted from intake; confirmed by blind audit.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

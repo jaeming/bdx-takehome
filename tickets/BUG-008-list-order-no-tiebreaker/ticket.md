@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Low |
 | Sub-tasks | [BUG-008-DEV](dev.md) · [BUG-008-QA](qa.md) |
 | Related | Audit finding #16. |
@@ -60,3 +60,4 @@
 ## Log
 
 - 2026-12-11 — Drafted from blind audit; not yet reproduced as an observed duplicate.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

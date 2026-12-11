@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security hardening) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [TASK-007-DEV](dev.md) · [TASK-007-QA](qa.md) |
 | Related | Audit findings #11, #12. Coordinates with TASK-005 (E2E origin). |
@@ -71,3 +71,4 @@
 ## Log
 
 - 2026-12-11 — Drafted.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

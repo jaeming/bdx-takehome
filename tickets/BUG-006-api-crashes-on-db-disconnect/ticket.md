@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [BUG-006-DEV](dev.md) · [BUG-006-QA](qa.md) |
 | Related | Audit finding #17, reported as "low, suspected"; confirmed and upgraded by lead. |
@@ -42,7 +42,7 @@ A restart with no idle connection (more than 10 s after the last request) does n
 **Out of scope:** retry/backoff on startup (TASK-001 makes startup wait for a healthy DB).
 
 **Decisions:**
-- `[PROPOSED]` `/health` checks the database (`SELECT 1` with a short timeout) and returns 503 when it fails. *Recommendation:* yes; a health check that ignores the only dependency reports healthy while every real request fails. → *Ratified:* (pending)
+- `[PROPOSED]` `/health` checks the database (`SELECT 1` with a short timeout) and returns 503 when it fails. *Recommendation:* yes; a health check that ignores the only dependency reports healthy while every real request fails. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -79,3 +79,4 @@ A restart with no idle connection (more than 10 s after the last request) does n
 ## Log
 
 - 2026-12-11 — Drafted. Lead reproduced the crash after first failing to (timing), which explained the auditor's uncertainty.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

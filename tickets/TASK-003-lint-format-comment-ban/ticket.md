@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx / Conventions) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [TASK-003-DEV](dev.md) · [TASK-003-QA](qa.md) |
 | Related | Tooling choice ratified 2026-12-11: ESLint (typescript-eslint, eslint-plugin-lit) + Prettier. |
@@ -28,7 +28,7 @@
 **Out of scope:** fixing defects the linter reveals beyond formatting and the two comments. Real findings become tickets.
 
 **Decisions:**
-- `[PROPOSED]` Remove the two defect-describing comments in this ticket rather than in BUG-002/BUG-004, so lint is green from the moment it lands. *Recommendation:* yes; the tickets now carry the information, and red lint for days teaches everyone to ignore it. → *Ratified:* (pending)
+- `[PROPOSED]` Remove the two defect-describing comments in this ticket rather than in BUG-002/BUG-004, so lint is green from the moment it lands. *Recommendation:* yes; the tickets now carry the information, and red lint for days teaches everyone to ignore it. → *Ratified:* 2026-12-11, recommendation adopted (Benji: "use best judgment on estimated ROI")
 
 ## Definition of done
 
@@ -66,3 +66,4 @@
 ## Log
 
 - 2026-12-11 — Drafted.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

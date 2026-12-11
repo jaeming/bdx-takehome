@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Test / DevEx) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | High |
 | Sub-tasks | [TASK-005-DEV](dev.md) · [TASK-005-QA](qa.md) |
 | Related | Framework ratified 2026-12-11: Playwright. Depends on TASK-004 (test database). |
@@ -64,3 +64,4 @@
 ## Log
 
 - 2026-12-11 — Drafted.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

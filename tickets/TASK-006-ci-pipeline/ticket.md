@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Medium |
 | Sub-tasks | [TASK-006-DEV](dev.md) · [TASK-006-QA](qa.md) |
 | Related | Depends on TASK-001 through TASK-005. CI provider ratified 2026-12-11: GitHub Actions. |
@@ -62,3 +62,4 @@
 ## Log
 
 - 2026-12-11 — Drafted.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.

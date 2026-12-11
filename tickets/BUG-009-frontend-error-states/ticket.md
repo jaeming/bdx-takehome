@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Draft |
+| Status | Ratified |
 | Severity | Low |
 | Sub-tasks | [BUG-009-DEV](dev.md) · [BUG-009-QA](qa.md) |
 | Related | Audit findings #19, #20. Surfaces BUG-006's 503 correctly. |
@@ -67,3 +67,4 @@
 ## Log
 
 - 2026-12-11 — Drafted from blind audit; traced in code by lead.
+- 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
