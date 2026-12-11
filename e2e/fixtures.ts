@@ -65,3 +65,4 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 });
 
 export { expect };
+export type { Page } from "@playwright/test";

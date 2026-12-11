@@ -546,8 +546,20 @@ export class PalindromeApp extends LitElement {
     }
 
     li span {
+      min-width: 0;
+      overflow-wrap: anywhere;
       font-size: 1.05rem;
       font-weight: 800;
+    }
+
+    li time {
+      flex: none;
+    }
+
+    .message span,
+    .message.success {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     time,
