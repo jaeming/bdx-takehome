@@ -109,3 +109,14 @@ npm run build
 npm run test
 npm run db:down
 ```
+
+## Process
+
+This take-home is worked with an AI-assisted process defined in [`.claude/skills/give-it-the-works/SKILL.md`](.claude/skills/give-it-the-works/SKILL.md), a Claude Code skill. In short:
+
+- **Ticket before code.** Each bug gets a ticket in [`tickets/`](tickets/README.md) with a reproduction, acceptance criteria, a definition of done, a code audit, and a test plan, and it is approved before any implementation starts. Each ticket has a Dev sub-task and a QA sub-task.
+- **Tests before the fix.** New tests must fail for the reason the ticket names before the fix is written.
+- **Layered verification.** Typecheck, lint, unit tests, API responses, and database state, plus independent blind code reviews and a red-team pass by separate agents, with every finding adjudicated in the ticket.
+- **Browser-verified.** Every shipped change is verified end to end in a real browser against the local stack, pinned to a commit SHA. A later code change reopens QA.
+- **No code comments.** Intent and trade-offs live in this README and in tickets, where they are reviewed, not in comments where a shortcut can hide.
+- **Ownership.** Code, tests, and docs that are touched are left improved; misleading tests are fixed; improvements beyond a bug's scope get their own tickets.
