@@ -5,7 +5,7 @@
 | Parent | [TASK-005](ticket.md) |
 | Status | Done |
 | Base commit | `7ddc2ea` |
-| Fix commit(s) | `f50c1f0` |
+| Fix commit(s) | `f50c1f0`, `7702072` (regression fix) |
 
 ## Plan
 
@@ -75,3 +75,4 @@ Deferred to the foundation milestone review.
 ## Log
 
 - 2026-12-11 — Implemented.
+- 2026-12-11 — Reopened: Vite 8.4 command lock broke AC1 when run beside `npm run dev`. Fixed with a separate E2E Vite cache directory (`7702072`); `apps/frontend/vite.config.ts` and its tsconfig entry added.

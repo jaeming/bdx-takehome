@@ -72,3 +72,4 @@ Separately, `uuid` is a production dependency of the backend but is imported onl
 
 - 2026-12-11 — Drafted from Phase 0 intake.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — The Vite 8.1 → 8.4 bump introduced a dev-server command lock that broke TASK-005 AC1; caught by E2E during TASK-007 and fixed under TASK-005. This ticket's QA did not run E2E because the suite did not exist yet.

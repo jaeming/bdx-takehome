@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (Security hardening) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [TASK-007-DEV](dev.md) · [TASK-007-QA](qa.md) |
 | Related | Audit findings #11, #12. Coordinates with TASK-005 (E2E origin). |
@@ -37,11 +37,11 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

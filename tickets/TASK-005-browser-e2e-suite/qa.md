@@ -5,7 +5,7 @@
 | Parent | [TASK-005](ticket.md) |
 | Depends on | [TASK-005-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `f50c1f0` |
+| Verified at SHA | `7702072` |
 
 ## Script
 
@@ -31,10 +31,12 @@
 
 ## Verdict
 
-**Pass** at `f50c1f0`.
+**Pass** at `7702072` (reopened once; see history).
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `f50c1f0` | Initial | Pass |
+| 2026-12-11 | `2a418e5` | Regression found while verifying TASK-007: with `npm run dev` running, the E2E frontend server refused to start (`Found another Vite dev process for this project … Pass --bypass-lock`). Cause: Vite 8.4, brought in by TASK-002, locks a project's dependency cache (`cacheDir/lock`) to one dev server. The earlier pass ran beside a dev server started before the upgrade. | **Fail**, AC1 |
+| 2026-12-11 | `7702072` | Fix: `apps/frontend/vite.config.ts` reads `FRONTEND_CACHE_DIR`; the E2E server uses `node_modules/.vite-e2e`. Not `--bypass-lock`: the lock guards a shared prebundle cache, and separate caches remove the hazard rather than silencing it. Re-ran with dev up: `1 passed (3.7s)`; dev `:3000` still 200 | Pass |
