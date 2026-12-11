@@ -13,9 +13,9 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "happy-dom": "^20.10.6",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
-    "vite": "^8.1.0",
-    "vitest": "^4.1.9"
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
   }
 }
