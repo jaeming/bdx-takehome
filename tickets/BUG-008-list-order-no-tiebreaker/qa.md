@@ -4,27 +4,22 @@
 |-------|-------|
 | Parent | [BUG-008](ticket.md) |
 | Depends on | [BUG-008-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
-
-## Script
-
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC2 | `npm run test` | T1 green |
-| 2 | AC1 | In `palindrome_test`, insert tied rows; `curl` pages with `pageSize=1` | each id once, `id DESC` among ties |
-| 3 | — | chrome-devtools: page through the dev list | no repeats |
+| Status | Pass |
+| Verified at SHA | `d72fa32` |
 
 ## Results
 
-| Step | Observed | Evidence |
-|------|----------|----------|
+| Step | AC | Observed | Evidence |
+|------|----|----------|----------|
+| 1 | AC2 | Integration test with 20 tied rows: every id once, `id DESC`, at page sizes 1, 3, 7 | `npm run test` |
+| 2 | AC2 | chrome-devtools: paged the dev list from page 1 to "Page 4 of 4": 18 items seen, 18 unique, total 18 | chrome-devtools |
 
 ## Verdict
 
-Pending.
+**Pass** at `d72fa32`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `d72fa32` | Initial | Pass |

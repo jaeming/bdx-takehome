@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Low |
 | Sub-tasks | [BUG-008-DEV](dev.md) · [BUG-008-QA](qa.md) |
 | Related | Audit finding #16. |
@@ -31,11 +31,11 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified at a recorded SHA
-- [ ] New test failed before the fix for the stated reason, and passes after
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified at a recorded SHA
+- [x] New test failed before the fix for the stated reason, and passes after
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
