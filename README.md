@@ -122,11 +122,11 @@ Request body:
 Responses:
 
 - `201`: palindrome saved
-- `400`: the body or `word` is invalid (not a string, empty, not well-formed Unicode, contains control characters, longer than 500 characters, no letters or digits) or `word` is not a palindrome; `error` says which
+- `400`: the body is not valid UTF-8 JSON, or `word` is invalid (not a string, empty, not well-formed Unicode, contains control characters or bidirectional controls such as U+202E that can make a saved word display as a different one, longer than 500 characters, no letters or digits) or is not a palindrome; `error` says which
 - `409`: palindrome has already been saved (by [the palindrome rule](#the-palindrome-rule))
-- `413`: body larger than 16 KiB; `415`: body is not JSON
+- `413`: body larger than 16 KiB; `415`: body is not JSON, or declares a charset other than UTF-8
 
-`GET /palindromes` answers `400` when `page` (1–1,000,000) or `pageSize` (1–50) is not written as an integer in range; values are never silently clamped. Every error response, including unknown routes (`404`), is `{ "error": "<message>" }`.
+`GET /palindromes` answers `400` when `page` (1–1,000,000) or `pageSize` (1–50) is not written as an integer in range; values are never silently clamped. Every error response, including unknown routes (`404`), malformed URLs, and requests the HTTP parser rejects (oversized headers `431`), is `{ "error": "<message>" }`, and none echo internals.
 
 If the database is unreachable, both endpoints answer `503` `{ "error": "Database unavailable." }` within about two seconds; if it is reachable but a query does not finish within three seconds (a stalled connection, a held lock), they answer `503` `{ "error": "Database did not respond in time." }`. The API recovers by itself when the database does. A save that times out has an unknown outcome: the database may still commit it, in which case retrying returns `409`. `GET /health` checks the database too: `200 {"ok":true}` only when it answers, `503` otherwise.
 

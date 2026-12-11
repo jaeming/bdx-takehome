@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import net from "node:net";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createPool, initializeDatabase, PostgresPalindromeRepository } from "../src/db.js";
@@ -337,5 +338,133 @@ describe("GET /palindromes: deterministic order", () => {
       }
       expect(seen).toEqual(expected);
     }
+  });
+});
+
+describe("API boundary: review findings", () => {
+  it.each([null, [], "level", 42])("rejects the non-object JSON body %j with 400", async (body) => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "application/json" },
+      payload: JSON.stringify(body),
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Request body must include a word." });
+  });
+
+  it.each(["a\u007fa", "b\u0085b"])("rejects the control character in %j", async (word) => {
+    const response = await save({ word });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Word must not contain control characters." });
+  });
+
+  it.each(["stressed‮desserts", "a⁦b⁩a", "a‏a"])(
+    "rejects the bidirectional control character in %j, which can make the list display a different word",
+    async (word) => {
+      const response = await save({ word });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        error: "Word must not contain bidirectional control characters.",
+      });
+      expect(await rowCount()).toBe(0);
+    },
+  );
+
+  it("rejects bytes that are not valid UTF-8 instead of saving a replacement character", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "application/json" },
+      payload: Buffer.from('{"word":"a\xffa"}', "latin1"),
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Request body must be UTF-8 encoded JSON." });
+    expect(await rowCount()).toBe(0);
+  });
+
+  it("rejects a JSON body declared in another charset", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/palindromes",
+      headers: { "content-type": "application/json; charset=utf-16" },
+      payload: JSON.stringify({ word: "level" }),
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toEqual({ error: "Request body must be UTF-8 encoded JSON." });
+  });
+
+  it("stores the word with surrounding whitespace trimmed", async () => {
+    const response = await save({ word: "  noon  " });
+
+    expect(response.json<PublicPalindrome>().word).toBe("noon");
+  });
+
+  it("counts length in characters, not UTF-16 units", async () => {
+    const word = "\u{20000}".repeat(500);
+    expect(word.length).toBe(1000);
+
+    const response = await save({ word });
+
+    expect(response.statusCode).toBe(201);
+  });
+
+  it("answers a malformed URL with 400 and the error shape, without echoing internals", async () => {
+    const response = await app.inject({ method: "GET", url: "/palindromes/%" });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "Bad request." });
+  });
+});
+
+describe("API boundary: errors raised before a request is parsed", () => {
+  let listening: FastifyInstance;
+  let port: number;
+
+  beforeAll(async () => {
+    listening = createApp(new PostgresPalindromeRepository(pool), {
+      allowedOrigins: ["http://localhost:3000"],
+      allowedHosts: ["localhost"],
+    });
+    const address = await listening.listen({ port: 0, host: "127.0.0.1" });
+    port = Number(new URL(address).port);
+  });
+
+  afterAll(async () => {
+    await listening.close();
+  });
+
+  function rawRequest(request: string): Promise<{ status: number; body: string }> {
+    return new Promise((resolve, reject) => {
+      const socket = net.connect(port, "127.0.0.1", () => socket.end(request));
+      let data = "";
+      socket.on("data", (chunk) => (data += chunk.toString()));
+      socket.on("error", reject);
+      socket.on("close", () => {
+        const [head, body = ""] = data.split("\r\n\r\n");
+        resolve({ status: Number(head.split(" ")[1]), body });
+      });
+    });
+  }
+
+  it("answers an oversized header block with the error shape", async () => {
+    const response = await rawRequest(
+      `GET /health HTTP/1.1\r\nHost: localhost\r\nX-Big: ${"a".repeat(20_000)}\r\n\r\n`,
+    );
+
+    expect(response.status).toBe(431);
+    expect(JSON.parse(response.body)).toEqual({ error: "Request header fields too large." });
+  });
+
+  it("answers an unparseable request with the error shape", async () => {
+    const response = await rawRequest("FOO /health HTTP/1.1\r\nHost: localhost\r\n\r\n");
+
+    expect(response.status).toBe(400);
+    expect(JSON.parse(response.body)).toEqual({ error: "Bad request." });
   });
 });

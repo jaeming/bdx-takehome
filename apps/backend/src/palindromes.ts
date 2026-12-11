@@ -6,6 +6,7 @@ const MAX_PAGE = 1_000_000;
 const MAX_PAGE_SIZE = 50;
 const MAX_WORD_LENGTH = 500;
 const CONTROL_CHARACTER = /\p{Cc}/u;
+const BIDI_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 const DECIMAL_DIGITS = /^[0-9]+$/;
 
 export interface Palindrome {
@@ -138,6 +139,9 @@ function getWord(input: unknown): string {
   }
   if (CONTROL_CHARACTER.test(word)) {
     throw new ApiError(400, "Word must not contain control characters.");
+  }
+  if (BIDI_CONTROL.test(word)) {
+    throw new ApiError(400, "Word must not contain bidirectional control characters.");
   }
 
   return word;
