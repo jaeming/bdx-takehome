@@ -45,6 +45,13 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ["e2e/**/*.ts"],
+    languageOptions: { globals: globals.node },
+    rules: {
+      "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
+    },
+  },
+  {
     files: ["**/*.js"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },

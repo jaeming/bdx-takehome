@@ -136,11 +136,22 @@ Backend tests are integration tests: they drive the real Fastify app with `injec
 - **The test database creates itself.** Vitest's global setup creates `palindrome_test` if it is missing and applies the schema, so it works on an existing volume and on a fresh one. Postgres must be running (`npm run db:up`).
 - **Each test starts from an empty table**, and test files run one at a time, so results do not depend on order or on earlier runs.
 
+### End-to-end tests
+
+`npm run test:e2e` runs the Playwright suite in `e2e/` against the whole stack in headless Chromium. It starts its own backend on port 3101 and frontend on port 3100, pointed at a separate database, `palindrome_e2e_test`, so it runs alongside `npm run dev` without touching dev data or the backend tests' database.
+
+- One-time setup: `npx playwright install chromium`.
+- Postgres must be running (`npm run db:up`); the suite creates its database if missing.
+- Every test starts from the seeded state (`Kayak`, `Racecar`) and fails on any browser console error it did not declare as expected.
+- `npm run test:e2e:ui` opens Playwright's UI mode to watch or step through tests.
+- A failed run keeps a screenshot and a trace under `test-results/`; open a trace with `npx playwright show-trace test-results/<test>/trace.zip`.
+
 ## Conventions
 
 - **No code comments.** Intent, trade-offs, and decisions live in this README and in [`tickets/`](tickets/README.md), where they are reviewed. The local ESLint rule `local/no-comments` ([`eslint-rules/no-comments.js`](eslint-rules/no-comments.js)) reports every comment except `/// <reference …>` directives, and `noInlineConfig` makes ESLint ignore `eslint-disable` directives, so the rule cannot be switched off from inside a file. `@ts-ignore` and `@ts-expect-error` are comments too, so they are rejected the same way.
 - **Formatting is Prettier's** (`printWidth` 100); there is nothing to discuss in review.
 - **Lint is type-aware** (`typescript-eslint` `recommendedTypeChecked`), with `eslint-plugin-lit` for the frontend. One rule is off for frontend source: `@typescript-eslint/unbound-method`, because Lit calls template event listeners such as `@click=${this.savePalindrome}` with `this` bound to the host element, which the rule cannot see.
+- **E2E fixtures may take an empty `{}` first parameter.** Playwright reads a fixture's destructured first parameter to find its dependencies, so `no-empty-pattern` allows object patterns as parameters in `e2e/` only.
 - **Backend tests are type-checked.** `apps/backend/tsconfig.json` covers `src` and `test` for editors, lint, and `typecheck`; `tsconfig.build.json` compiles only `src` to `dist`.
 - **Environment variables used by the frontend are declared** in `apps/frontend/src/vite-env.d.ts`, so `import.meta.env` is typed rather than `any`.
 - **Commits** follow Conventional Commits and name their ticket, e.g. `fix(frontend): send word field when saving (BUG-001)`. Formatting-only changes are separate commits.
