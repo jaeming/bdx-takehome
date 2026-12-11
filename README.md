@@ -29,13 +29,15 @@ Docker maps Postgres to host port `55432` to avoid clashing with a locally insta
 
 ## The palindrome rule
 
-One rule decides both whether input is a palindrome and which saved palindromes are duplicates. To normalize input: lowercase it, apply Unicode compatibility decomposition (NFKD), remove combining marks, and keep only letters and digits (any script). Input is a palindrome when the result is non-empty and reads the same reversed; two inputs are the same palindrome when their results are equal.
+One rule decides both whether input is a palindrome and which saved palindromes are duplicates. To normalize input: apply Unicode compatibility decomposition (NFKD), lowercase, fold Greek final sigma (`ς`) to `σ`, decompose again, remove combining marks, keep only letters and digits (any script), then recompose (NFC). Input is a palindrome when the result is non-empty and reads the same reversed; two inputs are the same palindrome when their results are equal.
 
 - Accent-insensitive by design: `é` matches `e`, so phrases such as "Dábale arroz a la zorra el abad" qualify, and precomposed and decomposed forms of the same text behave identically.
-- Emoji and symbols are special characters and are ignored, so `!!!` or `😀` alone are rejected (nothing is left), while `😀a😀` is the palindrome `a`.
+- Case-insensitive including styled letters: decomposing before lowercasing means `ℍannah`, `𝓛𝓮𝓿𝓮𝓵`, and `ΣΟΣ` qualify, and cannot be saved as duplicates of their plain forms.
+- Korean syllables stay whole: the final recomposition keeps `토마토` a palindrome instead of reversing its component jamo.
+- Emoji and symbols are special characters and are ignored, so `!!!` or `😀` alone are rejected (nothing is left), while `😀a😀` is the palindrome `a`. Compatibility ligatures expand: `ﬁaﬁ` reads `fiafi` and is not a palindrome.
 - Trade-off: in scripts where combining marks carry meaning (for example Devanagari vowel signs), comparison uses base letters only.
-- The rule is implemented once per app (backend and frontend) and both are tested against the same cases in [`spec/palindrome-cases.json`](spec/palindrome-cases.json).
-- Databases created before this rule are migrated on startup (migration 1 in `schema_migrations`): stored keys are recomputed; where rows now collide, the oldest is kept and newer duplicates are deleted, and rows with no letters or digits are deleted. The counts are logged.
+- The rule is implemented once per app (backend and frontend) and both are tested against the same cases in [`spec/palindrome-cases.json`](spec/palindrome-cases.json), which were also checked against an independent Python implementation.
+- Stored keys stay consistent with the rule. The database records the rule version and the Unicode version (from the Node runtime) that produced its keys; when either changes (a rule update, or upgrading Node), startup re-keys every row. Re-keying keeps the oldest of any rows that now collide and deletes the newer ones, deletes rows with no letters or digits, keeps (and logs a warning for) rows that are no longer palindromes, and logs each deletion with its reason. Startup runs under a database lock, so several API processes can start at once.
 
 ## Getting started
 

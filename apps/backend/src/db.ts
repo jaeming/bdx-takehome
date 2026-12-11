@@ -9,14 +9,10 @@ import {
 
 const { Pool } = pg;
 const DEFAULT_PALINDROMES = ["Kayak", "Racecar"];
-const MIGRATION_LOCK_KEY = 20261212;
+const INITIALIZATION_LOCK_KEY = 20261212;
+const NORMALIZATION_RULE_VERSION = 2;
 
-interface Migration {
-  version: number;
-  up(client: pg.PoolClient): Promise<void>;
-}
-
-const MIGRATIONS: Migration[] = [{ version: 1, up: renormalizePalindromes }];
+export const NORMALIZATION_FINGERPRINT = `rule-${NORMALIZATION_RULE_VERSION}/unicode-${process.versions.unicode}`;
 
 export function createPool(connectionString = process.env.DATABASE_URL): pg.Pool {
   if (!connectionString) {
@@ -31,7 +27,25 @@ export function createPool(connectionString = process.env.DATABASE_URL): pg.Pool
 }
 
 export async function initializeDatabase(pool: pg.Pool): Promise<void> {
-  await pool.query(`
+  const client = new pg.Client({ connectionString: pool.options.connectionString });
+  await client.connect();
+
+  try {
+    await client.query("SELECT pg_advisory_lock($1)", [INITIALIZATION_LOCK_KEY]);
+    try {
+      await createSchema(client);
+      await rekeyIfRuleChanged(client);
+      await seedDefaultPalindromes(client);
+    } finally {
+      await client.query("SELECT pg_advisory_unlock($1)", [INITIALIZATION_LOCK_KEY]);
+    }
+  } finally {
+    await client.end();
+  }
+}
+
+async function createSchema(client: pg.Client): Promise<void> {
+  await client.query(`
     CREATE TABLE IF NOT EXISTS palindromes (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
       word text NOT NULL,
@@ -40,78 +54,91 @@ export async function initializeDatabase(pool: pg.Pool): Promise<void> {
     );
   `);
 
-  await pool.query(`
+  await client.query(`
     ALTER TABLE palindromes
       ALTER COLUMN id SET DEFAULT uuidv7();
   `);
 
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS schema_migrations (
-      version integer PRIMARY KEY,
-      applied_at timestamptz NOT NULL DEFAULT now()
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key text PRIMARY KEY,
+      value text NOT NULL
     );
   `);
 
-  await runMigrations(pool);
-  await seedDefaultPalindromes(pool);
+  await client.query("DROP TABLE IF EXISTS schema_migrations");
 }
 
-async function runMigrations(pool: pg.Pool): Promise<void> {
-  const client = await pool.connect();
+async function rekeyIfRuleChanged(client: pg.Client): Promise<void> {
+  await client.query("BEGIN");
 
   try {
-    await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK_KEY]);
-
-    const applied = await client.query<{ version: number }>(
-      "SELECT version FROM schema_migrations",
+    const stored = await client.query<{ value: string }>(
+      "SELECT value FROM app_settings WHERE key = 'normalization_fingerprint'",
     );
-    const appliedVersions = new Set(applied.rows.map((row) => row.version));
 
-    for (const migration of MIGRATIONS) {
-      if (!appliedVersions.has(migration.version)) {
-        await migration.up(client);
-        await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [
-          migration.version,
-        ]);
-      }
+    if (stored.rows[0]?.value !== NORMALIZATION_FINGERPRINT) {
+      await rekeyPalindromes(client, stored.rows[0]?.value);
+      await client.query(
+        `INSERT INTO app_settings (key, value) VALUES ('normalization_fingerprint', $1)
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+        [NORMALIZATION_FINGERPRINT],
+      );
     }
 
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-  } finally {
-    client.release();
   }
 }
 
-async function renormalizePalindromes(client: pg.PoolClient): Promise<void> {
+async function rekeyPalindromes(client: pg.Client, previous: string | undefined): Promise<void> {
+  await client.query("LOCK TABLE palindromes IN SHARE ROW EXCLUSIVE MODE");
   const existing = await client.query<{ id: string; word: string }>(
-    "SELECT id, word FROM palindromes ORDER BY created_at, id FOR UPDATE",
+    "SELECT id, word FROM palindromes ORDER BY created_at, id",
   );
 
-  const keptIdByKey = new Map<string, string>();
-  const removedIds: string[] = [];
+  const kept = new Map<string, { id: string; word: string }>();
+  const removed: { id: string; word: string; reason: string }[] = [];
+  const noLongerPalindromes: string[] = [];
 
   for (const row of existing.rows) {
     const key = normalizePalindrome(row.word);
-    if (!isPalindrome(row.word) || keptIdByKey.has(key)) {
-      removedIds.push(row.id);
+    const earlier = kept.get(key);
+    if (key.length === 0) {
+      removed.push({ ...row, reason: "no letters or digits" });
+    } else if (earlier) {
+      removed.push({ ...row, reason: `duplicate of "${earlier.word}"` });
     } else {
-      keptIdByKey.set(key, row.id);
+      kept.set(key, row);
+      if (!isPalindrome(row.word)) {
+        noLongerPalindromes.push(row.word);
+      }
     }
   }
 
-  await client.query("DELETE FROM palindromes WHERE id = ANY($1::uuid[])", [removedIds]);
-  await client.query("UPDATE palindromes SET normalized_word = id::text");
-  for (const [key, id] of keptIdByKey) {
-    await client.query("UPDATE palindromes SET normalized_word = $1 WHERE id = $2", [key, id]);
+  const keptIds = [...kept.values()].map((row) => row.id);
+  await client.query("DELETE FROM palindromes WHERE id = ANY($1::uuid[])", [
+    removed.map((row) => row.id),
+  ]);
+  await client.query(
+    "UPDATE palindromes SET normalized_word = id::text WHERE id = ANY($1::uuid[])",
+    [keptIds],
+  );
+  for (const [key, row] of kept) {
+    await client.query("UPDATE palindromes SET normalized_word = $1 WHERE id = $2", [key, row.id]);
   }
 
   console.info(
-    `Migration 1 (palindrome normalization): re-keyed ${keptIdByKey.size} rows, removed ${removedIds.length}.`,
+    `Re-keyed ${kept.size} palindromes for ${NORMALIZATION_FINGERPRINT} (was ${previous ?? "unrecorded"}); removed ${removed.length}.`,
   );
+  for (const row of removed) {
+    console.info(`  removed "${row.word}": ${row.reason}`);
+  }
+  for (const word of noLongerPalindromes) {
+    console.warn(`  kept "${word}": not a palindrome under the current rule`);
+  }
 }
 
 export class PostgresPalindromeRepository implements PalindromeRepository {
@@ -173,9 +200,9 @@ function mapRow(row: PalindromeRow): Palindrome {
   };
 }
 
-async function seedDefaultPalindromes(pool: pg.Pool): Promise<void> {
+async function seedDefaultPalindromes(client: pg.Client): Promise<void> {
   for (const word of DEFAULT_PALINDROMES) {
-    await pool.query(
+    await client.query(
       `
         INSERT INTO palindromes (word, normalized_word)
         VALUES ($1, $2)

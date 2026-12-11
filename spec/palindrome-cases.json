@@ -160,5 +160,65 @@
     "normalized": "арозаупаланалапуазора",
     "isPalindrome": true,
     "description": "Cyrillic phrase"
+  },
+  {
+    "input": "ℍannah",
+    "normalized": "hannah",
+    "isPalindrome": true,
+    "description": "compatibility capital decomposes before lowercasing"
+  },
+  {
+    "input": "𝓛𝓮𝓿𝓮𝓵",
+    "normalized": "level",
+    "isPalindrome": true,
+    "description": "styled (mathematical script) letters"
+  },
+  {
+    "input": "𝐀ba",
+    "normalized": "aba",
+    "isPalindrome": true,
+    "description": "styled capital mixed with plain letters"
+  },
+  {
+    "input": "ᴬbᴬ",
+    "normalized": "aba",
+    "isPalindrome": true,
+    "description": "modifier capital letters"
+  },
+  {
+    "input": "ΣΟΣ",
+    "normalized": "σοσ",
+    "isPalindrome": true,
+    "description": "Greek capital sigma (final-sigma folding)"
+  },
+  {
+    "input": "σος",
+    "normalized": "σοσ",
+    "isPalindrome": true,
+    "description": "Greek final sigma folds to sigma"
+  },
+  {
+    "input": "토마토",
+    "normalized": "토마토",
+    "isPalindrome": true,
+    "description": "Korean syllables stay whole"
+  },
+  {
+    "input": "다시 합창합시다",
+    "normalized": "다시합창합시다",
+    "isPalindrome": true,
+    "description": "Korean phrase"
+  },
+  {
+    "input": "토마도",
+    "normalized": "토마도",
+    "isPalindrome": false,
+    "description": "Korean near miss"
+  },
+  {
+    "input": "ﬁaﬁ",
+    "normalized": "fiafi",
+    "isPalindrome": false,
+    "description": "ligatures expand, so this reads fiafi"
   }
 ]
