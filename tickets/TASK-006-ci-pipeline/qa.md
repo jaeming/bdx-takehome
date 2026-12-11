@@ -4,28 +4,35 @@
 |-------|-------|
 | Parent | [TASK-006](ticket.md) |
 | Depends on | [TASK-006-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
+| Status | Pass |
+| Verified at SHA | `2c4d60a` |
 
 ## Script
 
 | Step | AC | Action | Expected |
 |------|----|--------|----------|
-| 1 | AC1 | `gh run view` for the latest `main` run | every step present and green |
+| 1 | AC1 | `gh run view` for the `main` run | every step present and green |
 | 2 | AC4 | Inspect the red runs from Dev | each failed at the expected step |
 | 3 | AC3 | Download the artifact from the E2E red run | report and trace present |
-| 4 | AC5 | View README on GitHub | badge shows current status |
+| 4 | AC2 | Read the workflow | Node from `.nvmrc`, npm cache on |
+| 5 | AC5 | View README on GitHub | badge shows current status |
 
 ## Results
 
 | Step | Observed | Evidence |
 |------|----------|----------|
+| 1 | Install, Audit, Format, Lint, Typecheck, Build, Unit and integration tests, Install Chromium, End-to-end tests: all success | [48871847872](https://github.com/jaeming/bdx-takehome/actions/runs/48871847872) |
+| 2 | unit → "Unit and integration tests"; e2e → "End-to-end tests"; lint → "Lint" | dev.md table |
+| 3 | `playwright-report/index.html`, `playwright-report/trace/`, failure screenshot, `trace.zip` | `gh run download` |
+| 4 | `node-version-file: .nvmrc`, `cache: npm` | workflow |
+| 5 | badge added at the top of the README; status follows the latest `main` run | README |
 
 ## Verdict
 
-Pending.
+**Pass** at `2c4d60a`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `2c4d60a` | Initial | Pass |

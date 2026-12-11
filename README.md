@@ -1,5 +1,7 @@
 # Palindrome Take-Home
 
+[![CI](https://github.com/jaeming/bdx-takehome/actions/workflows/ci.yml/badge.svg)](https://github.com/jaeming/bdx-takehome/actions/workflows/ci.yml)
+
 This is a small full-stack interview exercise. The app lets a user check whether a word or phrase is a palindrome, save valid palindromes through an API, and browse previously saved palindromes.
 
 There is at least one issue affecting palindrome checking and saved-list behavior. Your task is to reproduce the issue, fix it, and be ready to explain your reasoning.

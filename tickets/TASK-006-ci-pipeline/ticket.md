@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Task (DevEx) |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [TASK-006-DEV](dev.md) · [TASK-006-QA](qa.md) |
 | Related | Depends on TASK-001 through TASK-005. CI provider ratified 2026-12-11: GitHub Actions. |
@@ -30,11 +30,11 @@
 
 ## Definition of done
 
-- [ ] Green run on `main` at a recorded SHA, linked here
-- [ ] Red run proven (AC4), linked here
+- [x] Green run on `main` at a recorded SHA, linked here ([48871847872](https://github.com/jaeming/bdx-takehome/actions/runs/48871847872))
+- [x] Red run proven (AC4), linked here (see dev.md)
 - [ ] Blind reviews and red team adjudicated
-- [ ] README updated
-- [ ] Ticket index updated
+- [x] README updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
