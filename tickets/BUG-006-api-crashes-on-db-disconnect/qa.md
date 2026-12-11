@@ -15,14 +15,15 @@
 | 2 | AC2 | `docker stop`: `/health` → 503 `{"error":"Database unavailable."}` in 0.01 s; `/palindromes` → 503 in 0.01 s | shell |
 | 3 | AC3 | `docker start`, healthy: `/health` 200, `/palindromes` 200, no API restart | shell |
 | 4 | AC4 | `/health` distinguishes "API up, DB down" (503) from healthy (200) | steps 2–3 |
-| 5 | AC2 | Browser with the database stopped: verified under BUG-009, which owns how the UI presents a failed load | BUG-009 QA |
+| 5 | AC2 | Browser with the database stopped (at `e12411a`): the list card shows "Couldn't load saved palindromes. Database unavailable." with Retry; after `docker start`, Retry restores the list without restarting the API | [BUG-009 QA](../BUG-009-frontend-error-states/qa.md) |
 
 ## Verdict
 
-**Pass** at `19be1c5` (step 5 completes under BUG-009).
+**Pass** at `19be1c5`; step 5 verified at `e12411a`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `19be1c5` | Initial | Pass |
+| 2026-12-11 | `e12411a` | Step 5 (browser during outage) after BUG-009 | Pass |

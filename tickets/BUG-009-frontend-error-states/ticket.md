@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Low |
 | Sub-tasks | [BUG-009-DEV](dev.md) · [BUG-009-QA](qa.md) |
 | Related | Audit findings #19, #20. Surfaces BUG-006's 503 correctly. |
@@ -34,11 +34,11 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

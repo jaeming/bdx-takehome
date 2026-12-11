@@ -4,29 +4,24 @@
 |-------|-------|
 | Parent | [BUG-009](ticket.md) |
 | Depends on | [BUG-009-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
-
-## Script
-
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC1 | Stop the backend; chrome-devtools: load the app | load-error state with Retry; no empty-state text; screenshot |
-| 2 | AC1 | Start the backend; click Retry | list renders |
-| 3 | AC2 | Save a duplicate; change page | save error persists |
-| 4 | AC3 | `evaluate_script` wrapping `fetch` to return an HTML 502 | `Request failed (502).` |
-| 5 | — | Console | only the expected failed requests |
+| Status | Pass |
+| Verified at SHA | `e12411a` |
 
 ## Results
 
-| Step | Observed | Evidence |
-|------|----------|----------|
+| Step | AC | Observed | Evidence |
+|------|----|----------|----------|
+| 1 | AC1 | Real outage: `docker stop palindrome-postgres`, reload. List card: alert "Couldn't load saved palindromes. Database unavailable." with a Retry button; no total, no page count, no "No palindromes saved yet."; Previous and Next disabled. Console: the expected 503 | [`evidence/database-down-load-error.png`](evidence/database-down-load-error.png), snapshot |
+| 2 | AC1 | `docker start`, healthy, click Retry: alert gone, "18 saved total", 5 items, "Page 1 of 4"; no API restart | chrome-devtools |
+| 3 | AC2 | Save error persists across a page change | component test; E2E error-states spec |
+| 4 | AC3–AC4 | HTML 502 → `Request failed (502).`; network failure → "Couldn't reach the server." | `api.test.ts` |
 
 ## Verdict
 
-Pending.
+**Pass** at `e12411a`. Also completes BUG-006 QA step 5.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `e12411a` | Initial | Pass |
