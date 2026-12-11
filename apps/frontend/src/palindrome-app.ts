@@ -427,6 +427,7 @@ export class PalindromeApp extends LitElement {
 
     .checker {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -474,6 +475,7 @@ export class PalindromeApp extends LitElement {
     .boxes {
       display: flex;
       flex: 1;
+      min-width: 0;
       min-height: 42px;
       flex-wrap: wrap;
       align-items: center;
@@ -487,6 +489,8 @@ export class PalindromeApp extends LitElement {
 
     .character-box {
       display: inline-grid;
+      max-width: 100%;
+      overflow: hidden;
       min-width: 32px;
       height: 42px;
       place-items: center;
@@ -594,6 +598,7 @@ export class PalindromeApp extends LitElement {
 
     ul {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       margin: 20px 0;
       padding: 0;
@@ -609,6 +614,8 @@ export class PalindromeApp extends LitElement {
 
     li span {
       min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
       overflow-wrap: anywhere;
       font-size: 1.05rem;
       font-weight: 800;
@@ -621,6 +628,7 @@ export class PalindromeApp extends LitElement {
     .message span,
     .message.success {
       min-width: 0;
+      overflow-x: auto;
       overflow-wrap: anywhere;
     }
 
