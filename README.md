@@ -144,6 +144,19 @@ See `openapi.yaml` for the full contract.
 
 You may change either the frontend, backend, or both. Prefer a small, focused fix over a broad rewrite.
 
+## What was wrong, and what changed
+
+The four defects that broke the expected behavior, each fixed in its own small commit with a test that failed first:
+
+| Ticket                                                             | Defect                                                                                                                       | Fix                                                                                                                   |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [BUG-001](tickets/BUG-001-save-sends-wrong-field/ticket.md)        | The UI sent `{ "wrong": … }`, so every save failed with 400                                                                  | One field name in `apps/frontend/src/api.ts`                                                                          |
+| [BUG-002](tickets/BUG-002-frontend-check-always-true/ticket.md)    | The frontend called every input a palindrome                                                                                 | `apps/frontend/src/palindrome.ts`, the same rule as the backend                                                       |
+| [BUG-003](tickets/BUG-003-normalization-ignores-spec/ticket.md)    | The backend ignored neither whitespace nor punctuation: valid phrases rejected, `!!!` accepted, `a b a` and `aba` both saved | [The palindrome rule](#the-palindrome-rule), used for validation and duplicates, with safe re-keying of existing rows |
+| [BUG-004](tickets/BUG-004-list-not-refreshed-after-save/ticket.md) | A saved palindrome did not appear in the list                                                                                | Reload page 1 after a save, ignoring stale responses                                                                  |
+
+Beyond the brief, the same intake found defects that a user or operator would hit: the API crashed when Postgres restarted ([BUG-006](tickets/BUG-006-api-crashes-on-db-disconnect/ticket.md)), hostile input caused 500s ([BUG-005](tickets/BUG-005-api-boundary-unenforced/ticket.md)), the word box dropped emoji and was unusable with IME, phones, and screen readers ([BUG-007](tickets/BUG-007-word-entry-drops-input/ticket.md)), load failures were shown as an empty list ([BUG-009](tickets/BUG-009-frontend-error-states/ticket.md)), long words widened the page ([BUG-010](tickets/BUG-010-long-word-overflows-page/ticket.md)), and list order had no tiebreaker ([BUG-008](tickets/BUG-008-list-order-no-tiebreaker/ticket.md)). Foundation work came first so every fix landed on a working toolchain with lint, an isolated test database, browser E2E, and CI ([TASK-001](tickets/TASK-001-local-dev-clean-checkout/ticket.md)–[TASK-007](tickets/TASK-007-localhost-only-exposure/ticket.md)). Each item is its own ticket and its own commits, so the four focused fixes above read on their own in the history.
+
 ## AI use
 
 AI use is not mandatory, but it is encouraged. Feel free to use any resources you want to complete this exercise, including AI tools, documentation, search, or other references.
@@ -200,11 +213,12 @@ Backend tests are integration tests: they drive the real Fastify app with `injec
 
 ## Process
 
-This take-home is worked with an AI-assisted process defined in [`.claude/skills/give-it-the-works/SKILL.md`](.claude/skills/give-it-the-works/SKILL.md), a Claude Code skill. In short:
+This take-home was worked with an AI-assisted process defined in [`.claude/skills/give-it-the-works/SKILL.md`](.claude/skills/give-it-the-works/SKILL.md), a Claude Code skill, with a human ratifying every plan. In short:
 
-- **Ticket before code.** Each bug gets a ticket in [`tickets/`](tickets/README.md) with a reproduction, acceptance criteria, a definition of done, a code audit, and a test plan, and it is approved before any implementation starts. Each ticket has a Dev sub-task and a QA sub-task.
-- **Tests before the fix.** New tests must fail for the reason the ticket names before the fix is written.
-- **Layered verification.** Typecheck, lint, unit tests, API responses, and database state, plus independent blind code reviews and a red-team pass by separate agents, with every finding adjudicated in the ticket.
-- **Browser-verified.** Every shipped change is verified end to end in a real browser against the local stack, pinned to a commit SHA. A later code change reopens QA.
-- **No code comments.** Intent and trade-offs live in this README and in tickets, where they are reviewed, not in comments where a shortcut can hide.
-- **Ownership.** Code, tests, and docs that are touched are left improved; misleading tests are fixed; improvements beyond a bug's scope get their own tickets.
+- **Ticket before code.** Every defect and every piece of work has a ticket in [`tickets/`](tickets/README.md) (17 in all) with a reproduction, acceptance criteria, a definition of done, a code audit, and a test plan, ratified before implementation. Each ticket has a Dev sub-task and a QA sub-task recording what was done and what was observed.
+- **Tests before the fix.** New tests had to fail for the reason the ticket names before the fix was written; guards were mutation-checked (break the code, watch the test fail).
+- **Layered verification.** `npm run verify:all` (format, lint, typecheck, build, 360 unit, integration, and rule tests, 32 browser E2E tests) gates every commit; CI runs the same on every push.
+- **Browser-verified.** Every change was also verified by hand in Chrome against the real local stack, with network, console, and database checks, pinned to a commit SHA. A later code change reopened QA; a final regression sweep re-verified all 17 tickets at the final SHA.
+- **Independent review.** Each milestone (foundation, then bug fixes) was reviewed by three blind reviewer agents with different lenses and a red-team agent working in an isolated copy, none of which saw the lead's reasoning. Every finding was reproduced and adjudicated: see [the foundation review](tickets/REVIEW-foundation.md) and [the bug-fix review](tickets/REVIEW-bugfixes.md). The reviews found real defects the lead's own testing had missed, including a spec drift the lead had written into this README.
+- **No code comments.** Intent and trade-offs live in this README and in tickets, where they are reviewed; lint enforces the rule mechanically.
+- **Ownership.** Code, tests, and docs that were touched were left improved; misleading tests were fixed; mistakes along the way are recorded in the tickets rather than hidden.

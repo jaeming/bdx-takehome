@@ -46,7 +46,7 @@ With the stale-load guard replaced by an always-true condition (the naive fix: r
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-004. Fixed in `7ec5184` (text typed during a save kept; page clamped; double-submit and failed-save tests).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

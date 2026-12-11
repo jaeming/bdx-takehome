@@ -5,7 +5,7 @@
 | Parent | [BUG-005](ticket.md) |
 | Depends on | [BUG-005-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `3032a33` |
+| Verified at SHA | `07c3c28` |
 
 ## Results: the ticket's Report table, replayed against the live dev API
 
@@ -40,3 +40,4 @@ Backend log during the replay: zero errors or unhandled exceptions.
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `3032a33` | Initial | Pass |
+| 2026-12-11 | `07c3c28` | Final regression sweep (Phase 7) | Pass: `npm run verify:all` (205 backend, 123 frontend, 32 rule, 32 E2E); [CI](https://github.com/jaeming/bdx-takehome/actions/runs/48888431217) green; live UI/API checks of the review fixes |

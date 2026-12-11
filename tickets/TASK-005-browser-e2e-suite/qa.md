@@ -5,7 +5,7 @@
 | Parent | [TASK-005](ticket.md) |
 | Depends on | [TASK-005-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `86663b9` |
+| Verified at SHA | `07c3c28` |
 
 ## Script
 
@@ -41,3 +41,4 @@
 | 2026-12-11 | `2a418e5` | Regression found while verifying TASK-007: with `npm run dev` running, the E2E frontend server refused to start (`Found another Vite dev process for this project … Pass --bypass-lock`). Cause: Vite 8.4, brought in by TASK-002, locks a project's dependency cache (`cacheDir/lock`) to one dev server. The earlier pass ran beside a dev server started before the upgrade. | **Fail**, AC1 |
 | 2026-12-11 | `7702072` | Fix: `apps/frontend/vite.config.ts` reads `FRONTEND_CACHE_DIR`; the E2E server uses `node_modules/.vite-e2e`. Not `--bypass-lock`: the lock guards a shared prebundle cache, and separate caches remove the hazard rather than silencing it. Re-ran with dev up: `1 passed (3.7s)`; dev `:3000` still 200 | Pass |
 | 2026-12-11 | `86663b9` | Foundation review fixes landed | Pass: `npm run verify` green; E2E 7/7 beside a running dev stack; CI run 48877386621 green |
+| 2026-12-11 | `07c3c28` | Final regression sweep (Phase 7) | Pass: `npm run verify:all` (205 backend, 123 frontend, 32 rule, 32 E2E); [CI](https://github.com/jaeming/bdx-takehome/actions/runs/48888431217) green; live UI/API checks of the review fixes |

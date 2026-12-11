@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Critical |
 | Sub-tasks | [BUG-002-DEV](dev.md) · [BUG-002-QA](qa.md) |
 | Related | README candidate task 4–5. Shares the normalization rule with BUG-003. Audit finding #2. |
@@ -41,7 +41,7 @@
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] E2E specs cover valid, invalid, and empty input
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] README "Candidate task" section reflects completion
 - [x] Ticket index updated
 
@@ -73,3 +73,5 @@
 
 - 2026-12-11 — Drafted from intake; confirmed by blind audit.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `e510741` (UI applies the server's limits; invalid style asserted); rule order corrected in `70add21`; see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

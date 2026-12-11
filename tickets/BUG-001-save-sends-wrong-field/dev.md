@@ -44,7 +44,7 @@ Type-aware lint rejected the first draft of the test helpers (`String()` on `Req
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-001.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

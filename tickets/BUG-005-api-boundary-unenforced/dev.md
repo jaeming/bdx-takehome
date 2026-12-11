@@ -66,7 +66,7 @@ The 500-character acceptance test passed before and after (a guard).
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-005. Fixed in `78e9129` (strict UTF-8 JSON, bidi controls rejected, error shape for every rejection, mutation tests).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

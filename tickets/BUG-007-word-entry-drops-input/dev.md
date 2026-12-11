@@ -60,7 +60,7 @@ component: 20 failed (no input.word-input to type into)
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-007. Fixed in `11abf12` (caret pinned to the end, invisible characters marked, live region asserted).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

@@ -79,7 +79,7 @@ tickets/
 ```
 
 - **Types:** `BUG-###` for defects against the spec; `TASK-###` for devex, test-honesty, refactor, or convention work. One shared numbering style per type, zero-padded.
-- **Statuses:** `Draft → Ratified → In Dev → In QA → Done`, plus `Blocked`. QA failure sends the Dev sub-task back to `In Dev` with findings. Any code change after a QA pass reopens QA.
+- **Statuses:** `Draft → Ratified → In Dev → In QA → Pending review → Done`, plus `Blocked`. QA failure sends the Dev sub-task back to `In Dev` with findings. Any code change after a QA pass reopens QA.
 - **Sub-tasks:** every parent has exactly one Dev and one QA sub-task. QA cannot start until Dev is complete; QA must E2E-verify.
 - Keep `tickets/README.md` current every time a status changes.
 
@@ -206,6 +206,17 @@ Never delegate: reproduction verdicts, root cause, acceptance criteria, scope de
 - Installing or upgrading software on the host machine (container runtimes, databases, global tools). Project-local dependencies added by a ratified ticket are fine.
 
 Everything else — reversible, in scope, following from a ratified ticket — do it, then report with evidence.
+
+## Lessons built in (from the first full run, 2026-12-11)
+
+- **Milestone reviews beat per-ticket reviews on ROI.** Run blind reviewers and a red team once per milestone over the cumulative diff; tickets that pass QA wait in `Pending review` until their milestone is adjudicated. Write each milestone's verdicts to `tickets/REVIEW-<milestone>.md`.
+- **One commit gate that runs everything CI runs** (e.g. `npm run verify:all`), checked by exit status. Partial gates and shell chains with `;` let a red E2E or a lint failure into a commit.
+- **Read the test-file count, not only the test count.** A file that fails to import contributes zero tests while the summary still says "N passed".
+- **Mutation-check every guard.** Break the code the test protects and watch it fail; a reviewer's "mutation survived" is a missing test, not a nit.
+- **Check shared test vectors against an independent implementation** (another language or library) before trusting them as the oracle.
+- **Back up data before any change that can touch it**, including saving a file under a hot-reloading dev server that runs migrations on start.
+- **The spec is not allowed to drift to the code.** When the implementation differs from a ratified decision, change the code or re-ratify; never rewrite the README to match a bug.
+- **Re-run the red team's exact probes after fixing them.** One fix that looked complete still let a case through.
 
 ## Keeping this skill in sync
 

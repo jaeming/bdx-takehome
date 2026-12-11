@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [BUG-005-DEV](dev.md) · [BUG-005-QA](qa.md) |
 | Related | Audit findings #7, #8 (lone surrogates), #14, #15, #18. Depends on TASK-002 (patched Fastify fixes schema-validation bypass advisories). |
@@ -50,7 +50,7 @@
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [ ] Red team specifically targets the boundary
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] `openapi.yaml` and README updated
 - [x] Ticket index updated
 
@@ -83,3 +83,5 @@
 
 - 2026-12-11 — Drafted. Long-input 500 reproduced by lead only with incompressible input (a repetitive 3,000-char input succeeds because Postgres compresses the key). Merged the planned separate "loose contract" ticket here: same root cause.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `78e9129` (strict UTF-8 JSON, bidi controls rejected, error shape for every rejection, mutation tests); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

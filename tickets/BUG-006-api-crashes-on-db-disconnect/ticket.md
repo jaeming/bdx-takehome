@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [BUG-006-DEV](dev.md) · [BUG-006-QA](qa.md) |
 | Related | Audit finding #17, reported as "low, suspected"; confirmed and upgraded by lead. |
@@ -49,7 +49,7 @@ A restart with no idle connection (more than 10 s after the last request) does n
 - [x] All acceptance criteria verified on the real local stack at a recorded SHA
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] `openapi.yaml` documents `/health` and 503
 - [x] Ticket index updated
 
@@ -80,3 +80,5 @@ A restart with no idle connection (more than 10 s after the last request) does n
 
 - 2026-12-11 — Drafted. Lead reproduced the crash after first failing to (timing), which explained the auditor's uncertainty.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `13402f7` (query and statement timeouts, real-pool outage tests, precise classification); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

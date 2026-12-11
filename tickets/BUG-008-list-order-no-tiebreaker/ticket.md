@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Low |
 | Sub-tasks | [BUG-008-DEV](dev.md) · [BUG-008-QA](qa.md) |
 | Related | Audit finding #16. |
@@ -34,7 +34,7 @@
 - [x] All acceptance criteria verified at a recorded SHA
 - [x] New test failed before the fix for the stated reason, and passes after
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -61,3 +61,5 @@
 
 - 2026-12-11 — Drafted from blind audit; not yet reproduced as an observed duplicate.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `07c3c28` (created_at-decides test; offset-paging limitation documented); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

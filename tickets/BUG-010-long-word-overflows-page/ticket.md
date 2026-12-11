@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Low |
 | Sub-tasks | [BUG-010-DEV](dev.md) · [BUG-010-QA](qa.md) |
 | Related | Found by lead during TASK-002 QA. BUG-005 caps length at 500 characters, which bounds but does not fix this. |
@@ -37,7 +37,7 @@
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] E2E spec failed before the fix for the stated reason, and passes after
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -64,3 +64,5 @@
 ## Log
 
 - 2026-12-11 — Found and filed during TASK-002 QA (the 3,000-char row came from BUG-005 intake probing).
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `1b3b4d6` (unbreakable graphemes contained; wrap tests assert real wrapping); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

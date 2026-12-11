@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Medium |
 | Sub-tasks | [BUG-007-DEV](dev.md) · [BUG-007-QA](qa.md) |
 | Related | Audit findings #8 (frontend half), #9, #10. |
@@ -58,7 +58,7 @@ pasted "a😀a" → boxes ["a","\ud83d","\ude00","a"]
 - [x] Accessibility tree checked via snapshot before and after
 - [x] Screenshots before and after show identical visual design
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -92,3 +92,5 @@ pasted "a😀a" → boxes ["a","\ud83d","\ude00","a"]
 
 - 2026-12-11 — Drafted from intake; blind audit added IME, Option/AltGr, and screen-reader cases.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `11abf12` (caret pinned to the end, invisible characters marked, live region asserted); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

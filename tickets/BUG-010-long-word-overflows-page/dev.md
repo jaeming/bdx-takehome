@@ -32,7 +32,7 @@
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-010. Fixed in `1b3b4d6` (unbreakable graphemes contained; wrap tests assert real wrapping).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

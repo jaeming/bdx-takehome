@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [BUG-004-DEV](dev.md) · [BUG-004-QA](qa.md) |
 | Related | Masked in the UI by BUG-001 (no save ever succeeds). Audit finding #5. |
@@ -44,7 +44,7 @@ API: total 10                     page 1 ["civic","😀a😀","été","!a!","!!!
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -74,3 +74,5 @@ API: total 10                     page 1 ["civic","😀a😀","été","!a!","!!!
 
 - 2026-12-11 — Drafted from intake.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `7ec5184` (text typed during a save kept; page clamped; double-submit and failed-save tests); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

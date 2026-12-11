@@ -64,3 +64,4 @@
 - 2026-12-11 — Drafted.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
 - 2026-12-11 — Foundation milestone review adjudicated; fixes verified at `86663b9`. Done.
+- 2026-12-11 — Final regression sweep passed at `07c3c28`.

@@ -49,7 +49,7 @@ The first red is the production crash reproduced inside the test runner: the sam
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-006. Fixed in `13402f7` (query and statement timeouts, real-pool outage tests, precise classification).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

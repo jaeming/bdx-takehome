@@ -35,7 +35,7 @@ AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-008. Fixed in `07c3c28` (created_at-decides test; offset-paging limitation documented).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

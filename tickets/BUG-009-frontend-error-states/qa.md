@@ -5,7 +5,7 @@
 | Parent | [BUG-009](ticket.md) |
 | Depends on | [BUG-009-DEV](dev.md) Done |
 | Status | Pass |
-| Verified at SHA | `e12411a` |
+| Verified at SHA | `07c3c28` |
 
 ## Results
 
@@ -25,3 +25,4 @@
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
 | 2026-12-11 | `e12411a` | Initial | Pass |
+| 2026-12-11 | `07c3c28` | Final regression sweep (Phase 7) | Pass: `npm run verify:all` (205 backend, 123 frontend, 32 rule, 32 E2E); [CI](https://github.com/jaeming/bdx-takehome/actions/runs/48888431217) green; live UI/API checks of the review fixes |

@@ -57,7 +57,7 @@ migration tests: relation "schema_migrations" does not exist
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-003. Fixed in `70add21` (rule order, Korean, fingerprint re-keying that deletes only empties and duplicates, init lock).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

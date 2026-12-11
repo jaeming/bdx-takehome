@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Critical |
 | Sub-tasks | [BUG-001-DEV](dev.md) · [BUG-001-QA](qa.md) |
 | Related | Audit finding #1, #6 (frontend half). Unmasks BUG-004. |
@@ -45,7 +45,7 @@ POST /palindromes {"word":"level"}   →  201 {"id":"01a266b1-dca3-7ac1-…","wo
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] E2E spec covers save end to end
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -75,3 +75,4 @@ POST /palindromes {"word":"level"}   →  201 {"id":"01a266b1-dca3-7ac1-…","wo
 
 - 2026-12-11 — Drafted from intake; confirmed independently by blind audit.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

@@ -55,7 +55,7 @@ After the fix, the frontend summary read "Tests 16 passed" while `palindrome.tes
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-002. Fixed in `e510741` (UI applies the server's limits; invalid style asserted); rule order corrected in `70add21`.
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|

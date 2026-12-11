@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | High |
 | Sub-tasks | [BUG-003-DEV](dev.md) · [BUG-003-QA](qa.md) |
 | Related | Audit findings #3, #4, #8 (backend half). Defines the rule BUG-002 implements on the frontend. |
@@ -61,7 +61,7 @@
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] Migration proven on the current dev database, backed up first (and on synthetic legacy rows in the test suite)
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews and red team adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] README states the normalization rule
 - [x] Ticket index updated
 
@@ -95,3 +95,5 @@
 
 - 2026-12-11 — Drafted from intake; blind audit independently found the same defects plus the NFC/NFD case.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `70add21` (rule order, Korean, fingerprint re-keying that deletes only empties and duplicates, init lock); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

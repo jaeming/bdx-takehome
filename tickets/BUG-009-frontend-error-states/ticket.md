@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Pending review |
+| Status | Done |
 | Severity | Low |
 | Sub-tasks | [BUG-009-DEV](dev.md) · [BUG-009-QA](qa.md) |
 | Related | Audit findings #19, #20. Surfaces BUG-006's 503 correctly. |
@@ -37,7 +37,7 @@
 - [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
 - [x] New tests failed before the fix for the stated reason, and pass after
 - [x] Verification ladder green; comment audit clean
-- [ ] Blind reviews adjudicated
+- [x] Blind reviews and red team adjudicated ([REVIEW-bugfixes](../REVIEW-bugfixes.md))
 - [x] Ticket index updated
 
 ## Audit (Architect)
@@ -68,3 +68,5 @@
 
 - 2026-12-11 — Drafted from blind audit; traced in code by lead.
 - 2026-12-11 — Ratified by Benji: full scope, judgment on ROI, E2E everything.
+- 2026-12-11 — Bug-fix milestone review: reopened and fixed in `89524f8` (request timeout, no zero totals before the first load, mutation tests); see [REVIEW-bugfixes](../REVIEW-bugfixes.md).
+- 2026-12-11 — Final regression sweep passed at `07c3c28`. Done.

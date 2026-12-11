@@ -48,7 +48,7 @@ The component red shows the bug exactly: the load failure appears in the checker
 
 ## Review adjudication
 
-Deferred to the bug-fix milestone review.
+Adjudicated in [REVIEW-bugfixes](../REVIEW-bugfixes.md); this ticket's accepted findings are the rows marked BUG-009. Fixed in `89524f8` (request timeout, no zero totals before the first load, mutation tests).
 
 | Source | Finding | Verdict | Action |
 |--------|---------|---------|--------|
