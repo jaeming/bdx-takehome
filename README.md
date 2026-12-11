@@ -60,7 +60,7 @@ npm run dev
 
 `npm run db:up` returns only once Postgres reports healthy, so `npm run dev` can follow immediately. The frontend runs at `http://localhost:3000` and the API at `http://localhost:3001`; `curl localhost:3001/health` returns `{"ok":true}` when the API is up.
 
-`npm install` installs no package install scripts: `esbuild` and `fsevents` are denied in `allowScripts` because both work from their prebuilt platform packages.
+`npm install` runs no package install scripts. `esbuild` and `fsevents` are denied in `allowScripts` because both work from their prebuilt platform packages, and `.npmrc` sets `strict-allow-scripts`, so a new dependency with an install script fails the install (locally and in CI) until someone reviews it and adds it to `allowScripts`.
 
 ### Configuration
 
