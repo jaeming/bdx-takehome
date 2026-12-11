@@ -11,8 +11,7 @@
 
 | Step | AC | Observed | Evidence |
 |------|----|----------|----------|
-| 1 | AC1 | chrome-devtools real keystrokes `a😀añé`: boxes `a`, `😀`, `a`, `ñ`, `é` | chrome-devtools |
-| 2 | AC2 | Backspace removed `é` whole; `a👍🏽` then Backspace left `a` only (code points: `61`) | chrome-devtools |
+| 1–2 | AC1, AC2 | chrome-devtools real keystrokes `a😀añé`, then one Backspace: boxes `a`, `😀`, `a`, `ñ` and value `a😀añ` (the emoji and `ñ` were typed, and one Backspace removed `é`; the five-box state before Backspace was not captured separately). `a👍🏽` then Backspace left `a` only (code points: `61`) | chrome-devtools |
 | 3 | AC4 | Accessibility tree: `textbox "Word or phrase"` with no value when empty (previously announced "Start typing"); verdict in `status` `live="polite"` | snapshot |
 | 4 | AC5 | Same input `Race car!` before and after: identical layout once the centering regression was fixed (30 px above and below the boxes) | [`evidence/before-design.png`](evidence/before-design.png), [`evidence/after-design.png`](evidence/after-design.png) |
 | 5 | AC3 | Touch phone (412×915, mobile, touch): tap focuses `INPUT:text`; text entry works. Was `DIV` before | E2E `word entry on a touch phone` (chrome-devtools emulation unavailable on this Chrome build) |
