@@ -7,6 +7,17 @@ import { isPalindrome, wordProblem } from "./palindrome.js";
 
 const PAGE_SIZE = 5;
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const INVISIBLE = /^[\p{Cf}\p{Zs}\p{Cc}]+$/u;
+const CARET_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
 
 @customElement("palindrome-app")
 export class PalindromeApp extends LitElement {
@@ -122,7 +133,24 @@ export class PalindromeApp extends LitElement {
     if (event.key === "Escape") {
       event.preventDefault();
       this.word = "";
+      return;
     }
+
+    if (CARET_KEYS.has(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  private pinCaretToEnd(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const pin = () => {
+      const end = input.value.length;
+      if (input.selectionStart !== end || input.selectionEnd !== end) {
+        input.setSelectionRange(end, end);
+      }
+    };
+    pin();
+    setTimeout(pin, 0);
   }
 
   private async savePalindrome(): Promise<void> {
@@ -246,6 +274,10 @@ export class PalindromeApp extends LitElement {
           .value=${live(this.word)}
           @input=${this.handleInput}
           @keydown=${this.handleKeydown}
+          @focus=${this.pinCaretToEnd}
+          @select=${this.pinCaretToEnd}
+          @mouseup=${this.pinCaretToEnd}
+          @keyup=${this.pinCaretToEnd}
         />
         <div class="boxes" aria-hidden="true">${this.renderCharacterInputContent()}</div>
       </div>
@@ -263,9 +295,15 @@ export class PalindromeApp extends LitElement {
   }
 
   private renderCharacterBox(character: string): TemplateResult {
-    const visibleCharacter = character === " " ? "\u00A0" : character;
+    if (character === " ") {
+      return html`<span class="character-box">${"\u00A0"}</span>`;
+    }
 
-    return html`<span class="character-box">${visibleCharacter}</span>`;
+    if (INVISIBLE.test(character)) {
+      return html`<span class="character-box invisible">·</span>`;
+    }
+
+    return html`<span class="character-box">${character}</span>`;
   }
 
   private renderError(): TemplateResult | typeof nothing {
@@ -460,7 +498,7 @@ export class PalindromeApp extends LitElement {
       box-shadow: inset 0 -2px 0 rgba(92, 108, 140, 0.12);
     }
 
-    .character-box.next {
+    .character-box.invisible {
       border-style: dashed;
       color: #98a2b3;
       font-weight: 700;

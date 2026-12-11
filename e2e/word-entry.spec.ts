@@ -50,6 +50,37 @@ test.describe("word entry", () => {
     await expect(boxes(page)).toHaveText(["a", "b", "😀", "b", "a"]);
   });
 
+  test("clicking an earlier box does not move where new text goes", async ({ page }) => {
+    await page.keyboard.type("race");
+    await boxes(page).first().click({ force: true });
+    await page
+      .getByRole("textbox", { name: "Word or phrase" })
+      .click({ position: { x: 20, y: 30 } });
+    await page.keyboard.insertText("car");
+
+    await expect(boxes(page)).toHaveText(["r", "a", "c", "e", "c", "a", "r"]);
+  });
+
+  test("returning to the field with the keyboard does not select and replace the word", async ({
+    page,
+  }) => {
+    await page.keyboard.type("race");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.type("car");
+
+    await expect(boxes(page)).toHaveText(["r", "a", "c", "e", "c", "a", "r"]);
+  });
+
+  test("arrow keys do not move where new text goes", async ({ page }) => {
+    await page.keyboard.type("race");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Home");
+    await page.keyboard.type("car");
+
+    await expect(boxes(page)).toHaveText(["r", "a", "c", "e", "c", "a", "r"]);
+  });
+
   test("assistive technology sees the typed text as the field's value", async ({ page }) => {
     const field = page.getByRole("textbox", { name: "Word or phrase" });
     await expect(field).toHaveValue("");

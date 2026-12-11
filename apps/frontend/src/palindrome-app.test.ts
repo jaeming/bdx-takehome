@@ -420,6 +420,34 @@ describe("palindrome-app", () => {
     expect(getListedWords(element)).toEqual(["c", "b", "a"]);
   });
 
+  it("announces a successful save in a polite status region", async () => {
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("level"));
+    const element = await renderApp();
+
+    await typeText(element, "level");
+    getSaveButton(element).click();
+    await settle(element);
+
+    const message = getShadowRoot(element).querySelector(".message.success");
+    expect(message?.getAttribute("role")).toBe("status");
+  });
+
+  it("marks characters that have no visible glyph instead of rendering blank boxes", async () => {
+    const element = await renderApp();
+
+    await setValue(element, "a\u200bb\u00a0a");
+
+    const boxes = getCharacterBoxes(element);
+    expect(boxes.map((box) => box.classList.contains("invisible"))).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(boxes[1].textContent?.trim()).not.toBe("");
+  });
+
   it("dismisses API errors", async () => {
     apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
 
