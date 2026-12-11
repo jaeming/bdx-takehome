@@ -101,6 +101,37 @@ describe("palindrome-app", () => {
     },
   );
 
+  it("styles a non-palindrome as invalid, not merely as not valid", async () => {
+    const element = await renderApp();
+
+    await typeText(element, "hello");
+
+    expect(getFeedback(element).classList.contains("invalid")).toBe(true);
+  });
+
+  it.each([
+    ["Race\tcar", "Remove control characters such as tabs."],
+    ["stressed\u202edesserts", "Remove bidirectional control characters."],
+    ["a".repeat(501), "Use at most 500 characters."],
+    ["\ufdfa".repeat(40), "Too long once normalized: use at most 500 letters and digits."],
+  ])("refuses %j before the server does, and keeps Save disabled", async (text, message) => {
+    const element = await renderApp();
+
+    await setValue(element, text);
+
+    expect(getFeedback(element).textContent?.trim()).toBe(message);
+    expect(getFeedback(element).classList.contains("invalid")).toBe(true);
+    expect(getSaveButton(element).disabled).toBe(true);
+  });
+
+  it("counts length in characters, so 500 astral letters are allowed", async () => {
+    const element = await renderApp();
+
+    await setValue(element, "\u{20000}".repeat(500));
+
+    expect(getSaveButton(element).disabled).toBe(false);
+  });
+
   it("does not call the API when Save is clicked for a non-palindrome", async () => {
     const element = await renderApp();
 

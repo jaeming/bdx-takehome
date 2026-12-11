@@ -3,7 +3,7 @@ import { customElement, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import type { Palindrome } from "./api.js";
 import { createPalindrome, listPalindromes } from "./api.js";
-import { isPalindrome, normalizePalindrome } from "./palindrome.js";
+import { isPalindrome, wordProblem } from "./palindrome.js";
 
 const PAGE_SIZE = 5;
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -44,12 +44,12 @@ export class PalindromeApp extends LitElement {
     void this.loadPalindromes();
   }
 
-  private get isPalindrome(): boolean {
-    return isPalindrome(this.word);
+  private get problem(): string | undefined {
+    return wordProblem(this.word);
   }
 
-  private get hasLettersOrDigits(): boolean {
-    return normalizePalindrome(this.word).length > 0;
+  private get isPalindrome(): boolean {
+    return this.problem === undefined && isPalindrome(this.word);
   }
 
   private get feedbackClass(): string {
@@ -69,8 +69,8 @@ export class PalindromeApp extends LitElement {
       return "Enter a word or phrase to begin.";
     }
 
-    if (!this.hasLettersOrDigits) {
-      return "Add at least one letter or digit.";
+    if (this.problem) {
+      return this.problem;
     }
 
     if (this.isPalindrome) {
