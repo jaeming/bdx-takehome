@@ -114,7 +114,7 @@ Present the batch of Draft tickets to Benji: one line per ticket, plus every `[P
 3. Implement the smallest change that meets the criteria and follows conventions.
 4. Run the full verification ladder. Paste results.
 5. Run the comment audit. Paste the result.
-6. Commit: one ticket, one focused commit (or a small, clean series). Message format: `type(scope): summary (BUG-001)` — Conventional Commits, ticket id in parens. The why lives in the ticket, not the commit.
+6. Commit: one ticket, one focused commit (or a small, clean series). Stage paths explicitly, never `git add -A`, and read `git diff --cached --stat` before every commit: tools rewrite files you did not mean to touch (lockfiles, formatters), and an unrelated change inside a ticket's commit is exactly the smuggling this process forbids. Message format: `type(scope): summary (BUG-001)` — Conventional Commits, ticket id in parens. The why lives in the ticket, not the commit.
 
 ### Phase 4 — Independent review (delegated, parallel)
 
