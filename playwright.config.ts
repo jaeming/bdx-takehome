@@ -26,7 +26,7 @@ export default defineConfig({
       },
     },
     {
-      command: `npx vite --port ${E2E.frontendPort} --strictPort`,
+      command: `npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port ${E2E.frontendPort} --strictPort`,
       cwd: "apps/frontend",
       url: E2E.frontendUrl,
       reuseExistingServer: false,

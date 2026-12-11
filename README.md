@@ -155,11 +155,13 @@ Backend tests are integration tests: they drive the real Fastify app with `injec
 
 ### End-to-end tests
 
-`npm run test:e2e` runs the Playwright suite in `e2e/` against the whole stack in headless Chromium. It starts its own backend on port 3101 and frontend on port 3100, pointed at a separate database, `palindrome_e2e_test`, so it runs alongside `npm run dev` without touching dev data or the backend tests' database.
+`npm run test:e2e` runs the Playwright suite in `e2e/` against the whole stack in headless Chromium. It builds the frontend for production and serves it with `vite preview` on port 3100 (testing what ships, not the dev server), starts its own backend on port 3101, and points it at a separate database, `palindrome_e2e_test`. It runs alongside `npm run dev` without touching dev data or the backend tests' database.
 
 - One-time setup: `npx playwright install chromium`.
-- Postgres must be running (`npm run db:up`); the suite creates its database if missing.
-- Every test starts from the seeded state (`Kayak`, `Racecar`) and fails on any browser console error it did not declare as expected.
+- Postgres must be running (`npm run db:up`); the suite creates its database if missing, through the same `_test` guard the backend tests use.
+- Every test, including tests that only use the API, starts from the seeded state (`Kayak`, `Racecar`).
+- Every test fails on any console error or failed `console.assert` in any page of its browser context, including errors logged just after its last step, unless the test declares them in `expectedConsoleErrors`. [`e2e/harness.spec.ts`](e2e/harness.spec.ts) proves the guard and the reset with tests that are required to fail.
+- Specs must import `test` and `expect` from `e2e/fixtures.ts`; ESLint rejects importing them from `@playwright/test` directly, which would skip the reset and the guard.
 - `npm run test:e2e:ui` opens Playwright's UI mode to watch or step through tests.
 - A failed run keeps a screenshot and a trace under `test-results/`; open a trace with `npx playwright show-trace test-results/<test>/trace.zip`.
 

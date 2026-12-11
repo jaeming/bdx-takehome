@@ -1,11 +1,16 @@
 import { test as base, expect } from "@playwright/test";
 import pg from "pg";
 import { initializeDatabase } from "../apps/backend/src/db.js";
-import { resetDatabase } from "../apps/backend/test/support/test-database.js";
+import { assertTestDatabase, resetDatabase } from "../apps/backend/test/support/test-database.js";
 import { E2E } from "./environment.js";
+
+const CONSOLE_FAILURE_TYPES = new Set(["error", "assert"]);
+const SETTLE_MS = 250;
 
 interface TestFixtures {
   expectedConsoleErrors: RegExp[];
+  freshDatabase: void;
+  consoleGuard: void;
 }
 
 interface WorkerFixtures {
@@ -15,7 +20,7 @@ interface WorkerFixtures {
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   database: [
     async ({}, use) => {
-      const pool = new pg.Pool({ connectionString: E2E.databaseUrl });
+      const pool = new pg.Pool({ connectionString: assertTestDatabase(E2E.databaseUrl) });
       await use(pool);
       await pool.end();
     },
@@ -24,25 +29,39 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   expectedConsoleErrors: [[], { option: true }],
 
-  page: async ({ page, database, expectedConsoleErrors }, use) => {
-    await resetDatabase(database);
-    await initializeDatabase(database);
+  freshDatabase: [
+    async ({ database }, use) => {
+      await resetDatabase(database);
+      await initializeDatabase(database);
+      await use();
+    },
+    { auto: true },
+  ],
 
-    const consoleErrors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") {
-        consoleErrors.push(message.text());
+  consoleGuard: [
+    async ({ context, expectedConsoleErrors }, use) => {
+      const consoleErrors: string[] = [];
+      context.on("console", (message) => {
+        if (CONSOLE_FAILURE_TYPES.has(message.type())) {
+          consoleErrors.push(message.text());
+        }
+      });
+      context.on("weberror", (webError) => consoleErrors.push(webError.error().message));
+
+      await use();
+
+      for (const page of context.pages()) {
+        await page.waitForLoadState("networkidle");
       }
-    });
-    page.on("pageerror", (error) => consoleErrors.push(error.message));
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
 
-    await use(page);
-
-    const unexpected = consoleErrors.filter(
-      (text) => !expectedConsoleErrors.some((pattern) => pattern.test(text)),
-    );
-    expect(unexpected, "unexpected console errors").toEqual([]);
-  },
+      const unexpected = consoleErrors.filter(
+        (text) => !expectedConsoleErrors.some((pattern) => pattern.test(text)),
+      );
+      expect(unexpected, "unexpected console errors").toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };

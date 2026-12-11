@@ -148,6 +148,7 @@ vite.config.ts.timestamp-*
 # Playwright
 test-results/
 playwright-report/
+dist-e2e/
 blob-report/
 
 # Claude Code agent worktrees

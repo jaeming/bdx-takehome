@@ -8,7 +8,14 @@ import noComments from "./eslint-rules/no-comments.js";
 
 export default defineConfig(
   {
-    ignores: ["**/dist/", "**/node_modules/", "test-results/", "playwright-report/", ".claude/"],
+    ignores: [
+      "**/dist/",
+      "**/dist-e2e/",
+      "**/node_modules/",
+      "test-results/",
+      "playwright-report/",
+      ".claude/",
+    ],
   },
   {
     linterOptions: {
@@ -49,6 +56,23 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
     rules: {
       "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
+    },
+  },
+  {
+    files: ["e2e/**/*.spec.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              message:
+                "Import test and expect from ./fixtures.js so every spec gets the database reset and the console guard.",
+            },
+          ],
+        },
+      ],
     },
   },
   {
