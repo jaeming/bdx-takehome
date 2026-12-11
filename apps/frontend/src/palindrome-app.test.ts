@@ -138,6 +138,73 @@ describe("palindrome-app", () => {
     expect(getText(element)).toContain('Saved "level".');
   });
 
+  it("reloads page 1 after a successful save so the new palindrome shows", async () => {
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("civic"));
+    const element = await renderApp();
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["civic"], 1));
+
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(apiMocks.listPalindromes).toHaveBeenLastCalledWith(1, 5);
+    expect(getListedWords(element)).toEqual(["civic"]);
+    expect(getText(element)).toContain("1 saved total");
+  });
+
+  it("returns to page 1 when saving from a later page", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["f", "e", "d", "c", "b"], 6));
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("civic"));
+    const element = await renderApp();
+
+    apiMocks.listPalindromes.mockResolvedValue(page(2, ["a"], 6));
+    getNextButton(element).click();
+    await settle(element);
+    expect(getText(element)).toContain("Page 2 of 2");
+
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["civic", "f", "e", "d", "c"], 7));
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(getText(element)).toContain("Page 1 of 2");
+    expect(getListedWords(element)[0]).toBe("civic");
+    expect(getText(element)).toContain("7 saved total");
+  });
+
+  it("leaves the list and page alone when a save is rejected", async () => {
+    apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
+    const element = await renderApp();
+    const callsBefore = apiMocks.listPalindromes.mock.calls.length;
+
+    await typeText(element, "level");
+    getSaveButton(element).click();
+    await settle(element);
+
+    expect(apiMocks.listPalindromes.mock.calls.length).toBe(callsBefore);
+  });
+
+  it("shows the newest list when an older page load finishes after the save's reload", async () => {
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["f", "e", "d", "c", "b"], 6));
+    apiMocks.createPalindrome.mockResolvedValue(palindrome("civic"));
+    const element = await renderApp();
+
+    const stalePage = deferred<PalindromePage>();
+    apiMocks.listPalindromes.mockReturnValueOnce(stalePage.promise);
+    getNextButton(element).click();
+
+    apiMocks.listPalindromes.mockResolvedValue(page(1, ["civic", "f", "e", "d", "c"], 7));
+    await typeText(element, "civic");
+    getSaveButton(element).click();
+    await settle(element);
+
+    stalePage.resolve(page(2, ["a"], 6));
+    await settle(element);
+
+    expect(getListedWords(element)[0]).toBe("civic");
+    expect(getText(element)).toContain("7 saved total");
+  });
+
   it("dismisses API errors", async () => {
     apiMocks.createPalindrome.mockRejectedValue(new Error("Palindrome has already been saved."));
 
@@ -194,6 +261,35 @@ function getCharacterInput(element: PalindromeApp): HTMLElement {
 
 function getCharacterBoxes(element: PalindromeApp): HTMLElement[] {
   return Array.from(getShadowRoot(element).querySelectorAll<HTMLElement>(".character-box"));
+}
+
+function palindrome(word: string): Palindrome {
+  return { id: `id-${word}`, word, createdAt: "2026-12-11T00:00:00.000Z" };
+}
+
+function page(number: number, words: string[], total: number): PalindromePage {
+  return { items: words.map(palindrome), page: number, pageSize: 5, total };
+}
+
+function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+function getListedWords(element: PalindromeApp): string[] {
+  return Array.from(getShadowRoot(element).querySelectorAll("li span")).map(
+    (item) => item.textContent ?? "",
+  );
+}
+
+function getNextButton(element: PalindromeApp): HTMLButtonElement {
+  const button = Array.from(
+    getShadowRoot(element).querySelectorAll<HTMLButtonElement>(".pagination button"),
+  ).find((candidate) => candidate.textContent?.trim() === "Next");
+  return requireElement(button ?? null, "Expected Next button to render.");
 }
 
 function getFeedback(element: PalindromeApp): HTMLElement {

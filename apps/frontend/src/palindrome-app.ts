@@ -32,6 +32,8 @@ export class PalindromeApp extends LitElement {
   @state()
   private error = "";
 
+  private latestLoad = 0;
+
   connectedCallback(): void {
     super.connectedCallback();
     void this.loadPalindromes();
@@ -74,17 +76,24 @@ export class PalindromeApp extends LitElement {
   }
 
   private async loadPalindromes(): Promise<void> {
+    const request = ++this.latestLoad;
     this.loading = true;
     this.error = "";
 
     try {
       const result = await listPalindromes(this.page, PAGE_SIZE);
-      this.palindromes = result.items;
-      this.total = result.total;
+      if (request === this.latestLoad) {
+        this.palindromes = result.items;
+        this.total = result.total;
+      }
     } catch (error) {
-      this.error = getErrorMessage(error);
+      if (request === this.latestLoad) {
+        this.error = getErrorMessage(error);
+      }
     } finally {
-      this.loading = false;
+      if (request === this.latestLoad) {
+        this.loading = false;
+      }
     }
   }
 
@@ -133,6 +142,8 @@ export class PalindromeApp extends LitElement {
       const created = await createPalindrome(this.word);
       this.message = `Saved "${created.word}".`;
       this.word = "";
+      this.page = 1;
+      void this.loadPalindromes();
     } catch (error) {
       this.error = getErrorMessage(error);
     } finally {
