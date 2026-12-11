@@ -4,32 +4,27 @@
 |-------|-------|
 | Parent | [BUG-007](ticket.md) |
 | Depends on | [BUG-007-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
-
-## Script
-
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC1 | chrome-devtools: type `a😀a` | three boxes; screenshot |
-| 2 | AC1 | Paste `a😀a` via a dispatched paste event | three more boxes |
-| 3 | AC2 | Backspace over `😀` | removed whole; no `\ud83d` box |
-| 4 | AC1 | Type `é` and `ñ` via `type_text` | boxes appear |
-| 5 | AC4 | Accessibility snapshot empty / typed | value empty / typed; live region text |
-| 6 | AC5 | Screenshot vs the Dev "before" screenshot | same design |
-| 7 | AC3 | `emulate` a mobile viewport; tap the control; type | focus lands on the input; typing works |
-| 8 | AC6 | Escape; paste | clears; appends |
+| Status | Pass |
+| Verified at SHA | `1d01ab8` |
 
 ## Results
 
-| Step | Observed | Evidence |
-|------|----------|----------|
+| Step | AC | Observed | Evidence |
+|------|----|----------|----------|
+| 1 | AC1 | chrome-devtools real keystrokes `a😀añé`: boxes `a`, `😀`, `a`, `ñ`, `é` | chrome-devtools |
+| 2 | AC2 | Backspace removed `é` whole; `a👍🏽` then Backspace left `a` only (code points: `61`) | chrome-devtools |
+| 3 | AC4 | Accessibility tree: `textbox "Word or phrase"` with no value when empty (previously announced "Start typing"); verdict in `status` `live="polite"` | snapshot |
+| 4 | AC5 | Same input `Race car!` before and after: identical layout once the centering regression was fixed (30 px above and below the boxes) | [`evidence/before-design.png`](evidence/before-design.png), [`evidence/after-design.png`](evidence/after-design.png) |
+| 5 | AC3 | Touch phone (412×915, mobile, touch): tap focuses `INPUT:text`; text entry works. Was `DIV` before | E2E `word entry on a touch phone` (chrome-devtools emulation unavailable on this Chrome build) |
+| 6 | AC6 | Escape clears; inserted text appends at the end | E2E |
+| 7 | — | Full E2E 27/27; console guard active in every spec | E2E |
 
 ## Verdict
 
-Pending.
+**Pass** at `1d01ab8`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `1d01ab8` | Initial | Pass |

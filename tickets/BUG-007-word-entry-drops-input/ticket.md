@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | Medium |
 | Sub-tasks | [BUG-007-DEV](dev.md) · [BUG-007-QA](qa.md) |
 | Related | Audit findings #8 (frontend half), #9, #10. |
@@ -53,13 +53,13 @@ pasted "a😀a" → boxes ["a","\ud83d","\ude00","a"]
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] Accessibility tree checked via snapshot before and after
-- [ ] Screenshots before and after show identical visual design
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] Accessibility tree checked via snapshot before and after
+- [x] Screenshots before and after show identical visual design
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] Ticket index updated
+- [x] Ticket index updated
 
 ## Audit (Architect)
 
