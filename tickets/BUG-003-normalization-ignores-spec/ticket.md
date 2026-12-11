@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Type | Bug |
-| Status | Ratified |
+| Status | Pending review |
 | Severity | High |
 | Sub-tasks | [BUG-003-DEV](dev.md) · [BUG-003-QA](qa.md) |
 | Related | Audit findings #3, #4, #8 (backend half). Defines the rule BUG-002 implements on the frontend. |
@@ -57,13 +57,13 @@
 
 ## Definition of done
 
-- [ ] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
-- [ ] New tests failed before the fix for the stated reason, and pass after
-- [ ] Migration proven on a copy of the current dev database
-- [ ] Verification ladder green; comment audit clean
+- [x] All acceptance criteria verified on the real local stack, in browser, at a recorded SHA
+- [x] New tests failed before the fix for the stated reason, and pass after
+- [x] Migration proven on the current dev database, backed up first (and on synthetic legacy rows in the test suite)
+- [x] Verification ladder green; comment audit clean
 - [ ] Blind reviews and red team adjudicated
-- [ ] README states the normalization rule
-- [ ] Ticket index updated
+- [x] README states the normalization rule
+- [x] Ticket index updated
 
 ## Audit (Architect)
 

@@ -4,45 +4,30 @@
 |-------|-------|
 | Parent | [BUG-003](ticket.md) |
 | Depends on | [BUG-003-DEV](dev.md) Done |
-| Status | Blocked |
-| Verified at SHA | — |
+| Status | Pass |
+| Verified at SHA | `913bb09` |
 
 ## Stack under test
 
-Dev database as it stands after intake (contains `a b a`, `aba`, `!!!`, `?!?`, `!a!`, etc.), backed up with `pg_dump` first.
-
-## Script
-
-| Step | AC | Action | Expected |
-|------|----|--------|----------|
-| 1 | AC5 | Restart the backend on the fixed code; inspect logs | migration ran once; counts logged |
-| 2 | AC5 | `SELECT word, normalized_word FROM palindromes ORDER BY created_at` | keys recomputed; collisions and empties removed per decision |
-| 3 | AC5 | Restart again | migration does not rerun |
-| 4 | AC2–AC3 | Re-run every `curl` row from the ticket's table | expected column holds |
-| 5 | AC3 | chrome-devtools: save `Race car!`, then `racecar` | saved; then "already been saved" |
-| 6 | AC4 | `npm run test` | shared vectors green on the backend |
-| 7 | — | Console | no errors |
+Dev database as left by intake and earlier QA (20 rows including `a b a`, `aba`, `!!!`, `?!?`, `!a!`, `😀a😀`, `q r q`, `qrq`), backed up with `pg_dump --data-only --table=palindromes` before the backend reloaded on the new code.
 
 ## Results
 
-| Step | Observed | Evidence |
-|------|----------|----------|
-
-### API
-
-```
-```
-
-### DB state
-
-```
-```
+| Step | AC | Observed | Evidence |
+|------|----|----------|----------|
+| 1 | AC5 | Backend log: `Migration 1 (palindrome normalization): re-keyed 15 rows, removed 5.` Prediction written before the run: keep 15; remove `aba` (dup of `a b a`), `!!!`, `?!?` (empty), `😀a😀` (dup of `!a!`), `qrq` (dup of `q r q`). Matched exactly | dev log |
+| 2 | AC5 | Keys now `kayak racecar level aba a ete civic qrq exe eye k7k jjj refer rotor …`; `word` values unchanged (AC6) | psql |
+| 3 | AC5 | `schema_migrations` = version 1; later reloads did not rerun it | psql, dev log |
+| 4 | AC2–AC3 | `curl`: `Race car!` 409, `racecar` 409, `a b a` 409, `!!!` 400 "Word must contain at least one letter or digit.", `A man, a plan, a canal: Panama` 201 | shell |
+| 5 | AC3 | chrome-devtools: typed `Race car!`, Save → 409 alert "Palindrome has already been saved."; typed `Step on no pets!`, Save → 201 `Saved "Step on no pets!".` Console: only the expected 409 resource error | chrome-devtools |
+| 6 | AC4 | backend runs all 27 shared cases (54 tests) green; frontend side lands in BUG-002 | verify |
 
 ## Verdict
 
-Pending.
+**Pass** at `913bb09`.
 
 ## Re-verification history
 
 | Date | SHA | Reason | Result |
 |------|-----|--------|--------|
+| 2026-12-11 | `913bb09` | Initial | Pass |
